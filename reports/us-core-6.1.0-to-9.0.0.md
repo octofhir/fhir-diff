@@ -7,9 +7,9 @@
 | Removed | 1 |
 | Changed | 47 |
 | Unchanged | 11 |
-| Breaking changes | 74 |
+| Breaking changes | 64 |
 | Warnings | 213 |
-| Other changes | 85 |
+| Other changes | 76 |
 
 ## Breaking changes by profile
 
@@ -23,7 +23,6 @@
 | [USCoreBodyHeightProfile](#uscorebodyheightprofile) | 1 | 7 |
 | [USCoreBodyTemperatureProfile](#uscorebodytemperatureprofile) | 1 | 7 |
 | [USCoreBodyWeightProfile](#uscorebodyweightprofile) | 1 | 7 |
-| [USCoreCarePlanProfile](#uscorecareplanprofile) | 1 | 8 |
 | [USCoreConditionProblemsHealthConcernsProfile](#uscoreconditionproblemshealthconcernsprofile) | 2 | 4 |
 | [USCoreDiagnosticReportProfileLaboratoryReporting](#uscorediagnosticreportprofilelaboratoryreporting) | 4 | 4 |
 | [USCoreDiagnosticReportProfileNoteExchange](#uscorediagnosticreportprofilenoteexchange) | 1 | 3 |
@@ -42,11 +41,10 @@
 | [USCoreProcedureProfile](#uscoreprocedureprofile) | 2 | 8 |
 | [USCoreProvenance](#uscoreprovenance) | 1 | 6 |
 | [USCorePulseOximetryProfile](#uscorepulseoximetryprofile) | 1 | 9 |
-| [USCoreQuestionnaireResponseProfile](#uscorequestionnaireresponseprofile) | 10 | 1 |
 | [USCoreRaceExtension](#uscoreraceextension) | 1 | 0 |
 | [USCoreRespiratoryRateProfile](#uscorerespiratoryrateprofile) | 1 | 7 |
 | [USCoreServiceRequestProfile](#uscoreservicerequestprofile) | 1 | 2 |
-| [USCoreSmokingStatusProfile](#uscoresmokingstatusprofile) | 3 | 7 |
+| [USCoreSmokingStatusProfile](#uscoresmokingstatusprofile) | 4 | 7 |
 | [USCoreSpecimenProfile](#uscorespecimenprofile) | 3 | 1 |
 | [USCoreVitalSignsProfile](#uscorevitalsignsprofile) | 1 | 7 |
 
@@ -225,7 +223,7 @@
 |---|---|---|---|
 | warning | `target-narrowed` | `CarePlan.addresses` | Target http://hl7.org/fhir/StructureDefinition/Condition narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns |
 | info | `min-decreased` | `CarePlan.category` | min 1 → 0 |
-| **breaking** | `binding-stronger` | `CarePlan.category` | example → preferred |
+| info | `binding-stronger-advisory` | `CarePlan.category` | example → preferred |
 | warning | `slice-removed` | `CarePlan.category:AssessPlan` | Slice AssessPlan was removed |
 | warning | `target-narrowed` | `CarePlan.contributor` | Target http://hl7.org/fhir/StructureDefinition/CareTeam narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam |
 | warning | `target-narrowed` | `CarePlan.contributor` | Target http://hl7.org/fhir/StructureDefinition/Device narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-device |
@@ -714,27 +712,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
-| **breaking** | `invariant-added` | `QuestionnaireResponse` | Invariant sdcqr-3: Can either have source or source extension, but not both |
 | warning | `target-narrowed` | `QuestionnaireResponse.author` | Target http://hl7.org/fhir/StructureDefinition/Device narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-device |
-| **breaking** | `min-increased` | `QuestionnaireResponse.authored` | min 0 → 1 |
-| info | `slice-added` | `QuestionnaireResponse.extension:adheresTo` | Optional slice adheresTo was added |
-| info | `slice-added` | `QuestionnaireResponse.extension:completionMode` | Optional slice completionMode was added |
-| info | `slice-added` | `QuestionnaireResponse.extension:signature` | Optional slice signature was added |
-| info | `slice-added` | `QuestionnaireResponse.extension:triggeredBy` | Optional slice triggeredBy was added |
-| **breaking** | `must-support-added` | `QuestionnaireResponse.identifier` | Became mustSupport |
-| **breaking** | `invariant-added` | `QuestionnaireResponse.item` | Invariant qrs-2: Repeated answers are combined in the answers array of a single item |
-| **breaking** | `must-support-added` | `QuestionnaireResponse.item.answer` | Became mustSupport |
-| info | `slice-added` | `QuestionnaireResponse.item.answer.extension:itemAnswerMedia` | Optional slice itemAnswerMedia was added |
-| info | `slice-added` | `QuestionnaireResponse.item.answer.extension:itemWeight` | Optional slice itemWeight was added |
-| **breaking** | `must-support-added` | `QuestionnaireResponse.item.answer.item` | Became mustSupport |
-| info | `slice-added` | `QuestionnaireResponse.item.extension:ItemSignature` | Optional slice ItemSignature was added |
-| info | `slice-added` | `QuestionnaireResponse.item.extension:itemMedia` | Optional slice itemMedia was added |
-| **breaking** | `must-support-added` | `QuestionnaireResponse.item.item` | Became mustSupport |
-| **breaking** | `must-support-added` | `QuestionnaireResponse.item.text` | Became mustSupport |
-| **breaking** | `min-increased` | `QuestionnaireResponse.questionnaire` | min 0 → 1 |
-| info | `slice-added` | `QuestionnaireResponse.questionnaire.extension:questionnaireDisplay` | Optional slice questionnaireDisplay was added |
-| **breaking** | `must-support-added` | `QuestionnaireResponse.questionnaire.extension:questionnaireDisplay` | New slice questionnaireDisplay is mustSupport |
-| info | `slice-added` | `QuestionnaireResponse.source.extension:r5Source` | Optional slice r5Source was added |
 | info | `target-added` | `QuestionnaireResponse.subject` | Target http://hl7.org/fhir/StructureDefinition/Resource is allowed |
 
 ### USCoreRaceExtension
@@ -801,10 +779,11 @@
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/Practitioner narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/RelatedPerson narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson |
 | **breaking** | `must-support-added` | `Observation.performer` | Became mustSupport |
-| info | `must-support-removed` | `Observation.value` | No longer mustSupport |
 | info | `invariant-removed` | `Observation.value` | Invariant us-core-3 was removed |
 | info | `slice-added` | `Observation.value:valueCodeableConcept` | Optional slice valueCodeableConcept was added |
 | **breaking** | `must-support-added` | `Observation.value:valueCodeableConcept` | New slice valueCodeableConcept is mustSupport |
+| info | `slice-added` | `Observation.value:valueQuantity` | Optional slice valueQuantity was added |
+| **breaking** | `must-support-added` | `Observation.value:valueQuantity` | New slice valueQuantity is mustSupport |
 
 ### USCoreSpecimenProfile
 
@@ -844,6 +823,7 @@
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/RelatedPerson narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson |
 | **breaking** | `must-support-added` | `Observation.performer` | Became mustSupport |
 
-## Not compared
+## Notes
 
-- hl7.fhir.us.core@6.1.0: base http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaireresponse is in no loaded package; compared over the core type
+- hl7.fhir.us.core@6.1.0: base http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaireresponse is in no listed dependency; taken from hl7.fhir.us.core@9.0.0's
+- hl7.fhir.us.core@6.1.0: base http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaireresponsecommon is in no listed dependency; taken from hl7.fhir.us.core@9.0.0's

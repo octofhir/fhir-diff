@@ -133,6 +133,8 @@ pub struct Pool {
     pub skipped: Vec<(String, String)>,
     /// Bases that were not found (compared over the core type instead).
     pub missing: std::cell::RefCell<BTreeSet<String>>,
+    /// Bases found only among the other package's dependencies (see [`Pool::borrow_bases`]).
+    pub borrowed: BTreeSet<String>,
 }
 
 const CORE_PREFIX: &str = "http://hl7.org/fhir/StructureDefinition/";
@@ -160,6 +162,7 @@ impl Pool {
             own: Vec::new(),
             skipped: Vec::new(),
             missing: Default::default(),
+            borrowed: BTreeSet::new(),
         };
         for package in &loaded.dependencies {
             for definition in &package.definitions {
@@ -181,6 +184,47 @@ impl Pool {
             }
         }
         pool
+    }
+
+    /// The pools of two packages compared with each other, each lent the bases it lacks by the
+    /// other ([`Pool::borrow_bases`]).
+    pub fn pair(old: &Loaded, new: &Loaded) -> (Self, Self) {
+        let (mut old_pool, mut new_pool) = (Self::new(old), Self::new(new));
+        old_pool.borrow_bases(&new_pool);
+        new_pool.borrow_bases(&old_pool);
+        (old_pool, new_pool)
+    }
+
+    /// Take the bases this package's profiles need but its manifest does not provide from
+    /// `other`, the package compared with. US Core 6.1.0 bases a profile on SDC without listing
+    /// SDC; comparing that profile over the core type would report SDC's own constraints as
+    /// changes. A base with the same canonical URL from the other side's dependencies isolates
+    /// the package's own changes.
+    pub fn borrow_bases(&mut self, other: &Pool) {
+        let mut pending: Vec<String> = self
+            .own
+            .iter()
+            .filter_map(|(_, schema, _)| schema.base.clone())
+            .collect();
+        let mut seen = BTreeSet::new();
+        while let Some(base) = pending.pop() {
+            let plain = base.split('|').next().unwrap_or(&base).to_owned();
+            if !seen.insert(plain.clone()) {
+                continue;
+            }
+            let schema = match self.schema(&plain) {
+                Some(schema) => schema.clone(),
+                None => match other.by_url.get(&plain) {
+                    Some(schema) => {
+                        self.by_url.insert(plain.clone(), schema.clone());
+                        self.borrowed.insert(plain);
+                        schema.clone()
+                    }
+                    None => continue,
+                },
+            };
+            pending.extend(schema.base);
+        }
     }
 
     fn schema(&self, url: &str) -> Option<&FhirSchema> {
@@ -464,7 +508,10 @@ fn node(
                     let extension = matches!(name, "extension" | "modifierExtension")
                         .then(|| parent.and_then(|p| p.extensions.as_ref()?.get(slice_name)))
                         .flatten();
-                    (slice_name.clone(), slice_node(core, element, slice, extension))
+                    (
+                        slice_name.clone(),
+                        slice_node(core, element, slice, extension),
+                    )
                 })
                 .collect(),
         ),

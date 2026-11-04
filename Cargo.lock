@@ -429,12 +429,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "diff"
-version = "0.1.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56254986775e3233ffa9c4d7d3faaf6d36a2c09d30b20687e9f88bc8bafc16c8"
-
-[[package]]
 name = "digest"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -538,7 +532,6 @@ dependencies = [
  "clap",
  "octofhir-canonical-manager",
  "octofhir-fhirschema",
- "pretty_assertions",
  "serde",
  "serde_json",
  "tokio",
@@ -1156,10 +1149,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "octofhir-canonical-manager"
-version = "0.2.10"
+name = "octofhir-canonical-core"
+version = "0.2.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b21dc3a426ca4967d4247160bb5e14951f35f9f9a90915f1c241cdd54b2f4700"
+checksum = "254fc10917e8afe60d3d6b6c8d99688bffc2046d4e7d0edfb0f2d5bb461f84f6"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1199,6 +1192,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "octofhir-canonical-manager"
+version = "0.2.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fbbfc3752bf63f388f4a56bc36159cadb91e7a3162f13ca12da419d6f6c90d40"
+dependencies = [
+ "octofhir-canonical-core",
+]
+
+[[package]]
 name = "octofhir-fhir-model"
 version = "0.1.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1214,7 +1216,9 @@ dependencies = [
 
 [[package]]
 name = "octofhir-fhirschema"
-version = "0.3.35"
+version = "0.3.36"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c905b503381ef754d4a980f9990ebba2230e1cb8b225432f754132c82fd42d4e"
 dependencies = [
  "async-recursion",
  "async-trait",
@@ -1315,16 +1319,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
 dependencies = [
  "zerocopy",
-]
-
-[[package]]
-name = "pretty_assertions"
-version = "1.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ae130e2f271fbc2ac3a40fb1d07180839cdbbe443c7a27e1e3c13c5cac0116d"
-dependencies = [
- "diff",
- "yansi",
 ]
 
 [[package]]
@@ -2640,12 +2634,6 @@ dependencies = [
  "libc",
  "rustix",
 ]
-
-[[package]]
-name = "yansi"
-version = "1.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
 
 [[package]]
 name = "yoke"

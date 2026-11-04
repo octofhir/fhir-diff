@@ -15,6 +15,72 @@ fn escape(text: &str) -> String {
     text.replace('|', "\\|").replace('\n', " ")
 }
 
+/// Plain text for a terminal or a CI log: one line per change under its profile, then the
+/// totals.
+pub fn text(report: &Report, min_severity: Severity) -> String {
+    let mut out = String::new();
+    let _ = writeln!(out, "fhir-diff {} → {}", report.old, report.new);
+    let shown: Vec<_> = report
+        .profiles
+        .iter()
+        .map(|p| {
+            let changes: Vec<_> = p
+                .changes
+                .iter()
+                .filter(|c| c.severity >= min_severity)
+                .collect();
+            (p, changes)
+        })
+        .filter(|(_, changes)| !changes.is_empty())
+        .collect();
+    let rule_width = shown
+        .iter()
+        .flat_map(|(_, changes)| changes.iter().map(|c| c.rule.len()))
+        .max()
+        .unwrap_or(0);
+    let path_width = shown
+        .iter()
+        .flat_map(|(_, changes)| changes.iter().map(|c| c.path.chars().count()))
+        .max()
+        .unwrap_or(0)
+        .min(48);
+    for (p, changes) in &shown {
+        let _ = writeln!(out, "\n{} ({}, {:?})", p.name, p.type_name, p.status);
+        for c in changes {
+            let line = format!(
+                "  {:<8}  {:<rule_width$}  {:<path_width$}  {}",
+                c.severity.as_str(),
+                c.rule,
+                c.path,
+                c.message.replace('\n', " ")
+            );
+            let _ = writeln!(out, "{}", line.trim_end());
+        }
+    }
+    let count = |status: Status| {
+        report
+            .profiles
+            .iter()
+            .filter(|p| p.status == status)
+            .count()
+    };
+    let _ = writeln!(
+        out,
+        "\n{} profiles: {} added, {} removed, {} changed; {} breaking, {} warnings, {} info",
+        report.profiles.len(),
+        count(Status::Added),
+        count(Status::Removed),
+        count(Status::Changed),
+        report.count(Severity::Breaking),
+        report.count(Severity::Warning),
+        report.count(Severity::Info),
+    );
+    for note in &report.notes {
+        let _ = writeln!(out, "note: {note}");
+    }
+    out
+}
+
 fn badge(severity: Severity) -> &'static str {
     match severity {
         Severity::Breaking => "**breaking**",
@@ -107,9 +173,9 @@ pub fn markdown(report: &Report, min_severity: Severity) -> String {
         }
         out.push('\n');
     }
-    if !report.skipped.is_empty() {
-        let _ = writeln!(out, "## Not compared\n");
-        for s in &report.skipped {
+    if !report.notes.is_empty() {
+        let _ = writeln!(out, "## Notes\n");
+        for s in &report.notes {
             let _ = writeln!(out, "- {}", escape(s));
         }
     }

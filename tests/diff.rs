@@ -76,6 +76,19 @@ fn reports_render() {
     assert!(markdown.starts_with("# fhir-diff: example.pkg@1.0.0 → example.pkg@2.0.0"));
     assert!(markdown.contains("| **breaking** | `min-increased` | `Patient.identifier` |"));
 
+    let text = report::text(&report, Severity::Info);
+    assert!(text.starts_with("fhir-diff example.pkg@1.0.0 → example.pkg@2.0.0\n"));
+    assert!(
+        text.lines().any(|l| l.contains("breaking")
+            && l.contains("min-increased")
+            && l.contains("Patient.identifier")),
+        "{text}"
+    );
+    assert!(
+        text.contains(" profiles: 1 added, 1 removed, 1 changed; "),
+        "{text}"
+    );
+
     let json: serde_json::Value = serde_json::from_str(&report::json(&report)).unwrap();
     assert_eq!(json["old"], "example.pkg@1.0.0");
 
@@ -110,4 +123,72 @@ fn a_filter_limits_the_profiles() {
     );
     assert_eq!(report.profiles.len(), 1);
     assert_eq!(report.worst(), Some(Severity::Info));
+}
+
+/// A base the old package does not provide (US Core 6.1.0 bases a profile on SDC without
+/// listing SDC) is taken from the new package's, so the base's own constraints are not reported
+/// as changes of the profile.
+#[test]
+fn a_missing_base_is_taken_from_the_other_package() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let old = load(&format!("{root}/tests/fixtures/borrow/old")).unwrap();
+    let new = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+    let (old_pool, new_pool) = Pool::pair(&old, &new);
+    let report = diff("old", &old_pool, "new", &new_pool, &Filter::default());
+    let derived = report
+        .profiles
+        .iter()
+        .find(|p| p.url.ends_with("/derived-obs"))
+        .expect("derived-obs");
+    assert!(derived.changes.is_empty(), "{:#?}", derived.changes);
+    assert!(
+        report
+            .notes
+            .iter()
+            .any(|note| note.contains("base-obs") && note.contains("taken from new")),
+        "{:?}",
+        report.notes
+    );
+
+    // Without the other package the profile is compared over the core type.
+    let report = diff(
+        "old",
+        &Pool::new(&old),
+        "new",
+        &Pool::new(&new),
+        &Filter::default(),
+    );
+    let derived = report
+        .profiles
+        .iter()
+        .find(|p| p.url.ends_with("/derived-obs"))
+        .expect("derived-obs");
+    assert!(
+        derived.changes.iter().any(|c| c.rule == "min-increased"),
+        "{:#?}",
+        derived.changes
+    );
+}
+
+/// A profile chosen by its name in one version is compared with its other version, whatever
+/// that one is called (US Core renamed `USCoreLocation` to `USCoreLocationProfile`).
+#[test]
+fn a_filter_pairs_a_renamed_profile_by_url() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let old = load(&format!("{root}/tests/fixtures/borrow/old")).unwrap();
+    let new = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+    let (old_pool, new_pool) = Pool::pair(&old, &new);
+    for name in ["DerivedObs", "DerivedObservation"] {
+        let report = diff(
+            "old",
+            &old_pool,
+            "new",
+            &new_pool,
+            &Filter {
+                profiles: vec![name.into()],
+            },
+        );
+        assert_eq!(report.profiles.len(), 1, "{name}: {:#?}", report.profiles);
+        assert_eq!(report.profiles[0].status, Status::Unchanged, "{name}");
+    }
 }

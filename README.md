@@ -1,6 +1,11 @@
-# fhir-diff
+<p align="center"><img src=".github/banner.png" alt="octo/diff — FHIR profiles compared, breaking changes caught in CI" width="100%"></p>
 
-Semantic diff of FHIR packages and profiles, with a breaking-change gate for CI.
+<p align="center"><b>Semantic diff of FHIR packages and profiles, with a breaking-change gate for CI.</b></p>
+
+<p align="center">
+  <a href="https://github.com/octofhir/fhir-diff/actions/workflows/ci.yml"><img src="https://github.com/octofhir/fhir-diff/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License: MIT OR Apache-2.0"></a>
+</p>
 
 ```sh
 fhir-diff hl7.fhir.us.core@6.1.0 hl7.fhir.us.core@9.0.0
@@ -12,7 +17,7 @@ package store along with the package's dependencies, or a folder holding an unpa
 `package/` subfolder or the files directly).
 
 The first report is [US Core 6.1.0 → 9.0.0](reports/us-core-6.1.0-to-9.0.0.md). It compares 71
-profiles and extensions: 12 added, 1 removed, 47 changed, with 74 breaking changes.
+profiles and extensions: 12 added, 1 removed, 47 changed, with 64 breaking changes.
 
 ## How it works
 
@@ -35,15 +40,15 @@ Reference targets that move from a core type to a profile of the same type
 
 | Severity | Rules |
 |---|---|
-| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `min-increased` (including a new required slice), `max-decreased`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger`, `binding-added` (required or extensible), `invariant-added` (error), `fixed-added`, `fixed-changed`, `slicing-closed` |
+| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `min-increased` (including a new required slice), `max-decreased`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `fixed-added`, `fixed-changed`, `slicing-closed` |
 | **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `modifier-changed` |
-| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `type-added`, `target-added`, `must-support-removed`, `binding-weaker`, `invariant-removed`, `fixed-removed`, `slicing-opened`, `slice-added` |
+| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-removed`, `fixed-removed`, `slicing-opened`, `slice-added` |
 
 ## Options
 
 | Option | |
 |---|---|
-| `--format markdown\|json\|sarif` | Markdown for people, JSON for tools, SARIF 2.1.0 for code scanning |
+| `--format text\|markdown\|json\|sarif` | Text for a terminal or CI log (the default), Markdown for people, JSON for tools, SARIF 2.1.0 for code scanning |
 | `--min-severity info\|warning\|breaking` | Report only changes at least this severe |
 | `--fail-on never\|warning\|breaking` | Exit 1 when a change at least this severe is found (exit 2 on errors) |
 | `--profile URL\|NAME` | Compare only these profiles (repeatable) |
@@ -69,18 +74,25 @@ the package publishes, on min, max and mustSupport of every element:
 
 | Package | Elements | Agree |
 |---|---:|---:|
-| `hl7.fhir.us.core@9.0.0` | 2,455 | 99.3% |
+| `hl7.fhir.us.core@9.0.0` | 2,455 | 99.4% |
 | `hl7.fhir.us.core@6.1.0` | 2,116 | 99.1% |
 
 Known gaps:
 
 - When a package does not list a dependency that one of its profiles is based on (US Core
-  6.1.0 does not list SDC), the profile is compared over the core type. The report says so under
-  *Not compared*.
+  6.1.0 does not list SDC), the base is taken from the other package's dependencies when it has
+  one with the same canonical URL, and over the core type otherwise. The report says which under
+  *Notes*.
 - mustSupport set on a choice through a type slice (`value[x]:valueCodeableConcept`) shows on
   the slice, not on the choice.
 - Value set content is not compared. A different value set under a required binding is a
   warning, not an expansion diff.
+
+## Install
+
+```sh
+cargo install --git https://github.com/octofhir/fhir-diff
+```
 
 ## Building
 
@@ -88,9 +100,6 @@ Known gaps:
 cargo build --release
 cargo test
 ```
-
-`Cargo.toml` patches `octofhir-fhirschema` to a local checkout. That pin goes away once
-fhirschema 0.3.36, which carries the converter fixes this tool relies on, is released.
 
 ## License
 

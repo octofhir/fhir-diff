@@ -16,8 +16,9 @@ struct Cli {
     /// Compare only these profiles (canonical URL or name); repeatable.
     #[arg(long = "profile", value_name = "URL|NAME")]
     profiles: Vec<String>,
-    /// Report format.
-    #[arg(long, value_enum, default_value_t = Format::Markdown)]
+    /// Report format: `text` for a terminal or CI log, `markdown` for people, `json` for tools,
+    /// `sarif` for code scanning.
+    #[arg(long, value_enum, default_value_t = Format::Text)]
     format: Format,
     /// Write the report here instead of standard output.
     #[arg(long, short)]
@@ -32,6 +33,7 @@ struct Cli {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum Format {
+    Text,
     Markdown,
     Json,
     Sarif,
@@ -75,7 +77,7 @@ fn main() -> ExitCode {
 fn run(cli: &Cli) -> Result<ExitCode, String> {
     let old = load(&cli.old)?;
     let new = load(&cli.new)?;
-    let (old_pool, new_pool) = (Pool::new(&old), Pool::new(&new));
+    let (old_pool, new_pool) = Pool::pair(&old, &new);
     let filter = Filter {
         profiles: cli.profiles.clone(),
     };
@@ -88,6 +90,7 @@ fn run(cli: &Cli) -> Result<ExitCode, String> {
     );
     let min = Severity::from(cli.min_severity);
     let text = match cli.format {
+        Format::Text => report::text(&report, min),
         Format::Markdown => report::markdown(&report, min),
         Format::Json => report::json(&report),
         Format::Sarif => report::sarif(&report, min),

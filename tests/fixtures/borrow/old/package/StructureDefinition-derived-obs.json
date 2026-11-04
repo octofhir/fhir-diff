@@ -1,0 +1,26 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "derived-obs",
+ "url": "http://example.org/StructureDefinition/derived-obs",
+ "version": "1.0.0",
+ "name": "DerivedObs",
+ "status": "active",
+ "kind": "resource",
+ "abstract": false,
+ "type": "Observation",
+ "baseDefinition": "http://example.org/StructureDefinition/base-obs",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Observation",
+    "path": "Observation"
+   },
+   {
+    "id": "Observation.code",
+    "path": "Observation.code",
+    "mustSupport": true
+   }
+  ]
+ }
+}

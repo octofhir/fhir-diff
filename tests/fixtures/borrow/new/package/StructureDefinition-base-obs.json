@@ -1,0 +1,31 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "base-obs",
+ "url": "http://example.org/StructureDefinition/base-obs",
+ "name": "BaseObs",
+ "status": "active",
+ "kind": "resource",
+ "abstract": false,
+ "type": "Observation",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Observation",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Observation",
+    "path": "Observation"
+   },
+   {
+    "id": "Observation.subject",
+    "path": "Observation.subject",
+    "min": 1,
+    "mustSupport": true
+   },
+   {
+    "id": "Observation.value[x]",
+    "path": "Observation.value[x]",
+    "min": 1
+   }
+  ]
+ }
+}

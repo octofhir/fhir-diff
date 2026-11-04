@@ -109,7 +109,12 @@ pub const RULES: &[(&str, Severity, &str)] = &[
     (
         "binding-stronger",
         Severity::Breaking,
-        "The binding strength went up",
+        "The binding became extensible or required, or required from extensible",
+    ),
+    (
+        "binding-stronger-advisory",
+        Severity::Info,
+        "The binding strength went up but stays advisory (example → preferred)",
     ),
     (
         "binding-weaker",
@@ -236,9 +241,10 @@ pub struct Report {
     pub old: String,
     pub new: String,
     pub profiles: Vec<ProfileDiff>,
-    /// Definitions that could not be read, with the reason.
+    /// Definitions that could not be read, and bases that were missing or taken from the other
+    /// package.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub skipped: Vec<String>,
+    pub notes: Vec<String>,
 }
 
 impl Report {
@@ -274,18 +280,23 @@ impl Filter {
 
 /// Compare the profiles of two pools.
 pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter) -> Report {
-    let old_profiles: BTreeMap<String, Profile> = old
-        .profiles()
-        .into_iter()
+    let (old_all, new_all) = (old.profiles(), new.profiles());
+    // A profile is chosen on either side: renamed between versions (US Core `USCoreLocation` →
+    // `USCoreLocationProfile`), its canonical URL still pairs the two.
+    let chosen: BTreeSet<String> = old_all
+        .iter()
+        .chain(&new_all)
         .filter(|p| filter.admits(p))
-        .map(|p| (p.url.clone(), p))
+        .map(|p| p.url.clone())
         .collect();
-    let new_profiles: BTreeMap<String, Profile> = new
-        .profiles()
-        .into_iter()
-        .filter(|p| filter.admits(p))
-        .map(|p| (p.url.clone(), p))
-        .collect();
+    let keep = |profiles: Vec<Profile>| -> BTreeMap<String, Profile> {
+        profiles
+            .into_iter()
+            .filter(|p| chosen.contains(&p.url))
+            .map(|p| (p.url.clone(), p))
+            .collect()
+    };
+    let (old_profiles, new_profiles) = (keep(old_all), keep(new_all));
     let urls: BTreeSet<&String> = old_profiles.keys().chain(new_profiles.keys()).collect();
     let mut profiles = Vec::new();
     for url in urls {
@@ -361,7 +372,7 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
         };
         profiles.push(entry);
     }
-    let skipped = old
+    let notes = old
         .skipped
         .iter()
         .map(|(file, reason)| format!("{old_id}: {file}: {reason}"))
@@ -376,12 +387,18 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
         .chain(new.missing.borrow().iter().map(|base| {
             format!("{new_id}: base {base} is in no loaded package; compared over the core type")
         }))
+        .chain(old.borrowed.iter().map(|base| {
+            format!("{old_id}: base {base} is in no listed dependency; taken from {new_id}'s")
+        }))
+        .chain(new.borrowed.iter().map(|base| {
+            format!("{new_id}: base {base} is in no listed dependency; taken from {old_id}'s")
+        }))
         .collect();
     Report {
         old: old_id.to_owned(),
         new: new_id.to_owned(),
         profiles,
-        skipped,
+        notes,
     }
 }
 
@@ -708,8 +725,14 @@ impl Walker<'_> {
             }
             (Some(o), Some(n)) => {
                 if n.strength > o.strength {
+                    // Only an extensible or required binding can make existing data invalid.
+                    let rule = if n.strength >= Strength::Extensible {
+                        "binding-stronger"
+                    } else {
+                        "binding-stronger-advisory"
+                    };
                     self.push(
-                        "binding-stronger",
+                        rule,
                         path,
                         format!("{} → {}", o.strength.as_str(), n.strength.as_str()),
                         Some(describe(o)),

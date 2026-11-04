@@ -24,22 +24,42 @@ fn main() {
     let pool = Pool::new(&loaded);
     let (mut checked, mut differ) = (0, 0);
     for profile in pool.profiles() {
-        let Some(definition) = loaded.package.definitions.iter().find(|d| d.file == profile.file) else { continue };
-        for element in definition.json["snapshot"]["element"].as_array().into_iter().flatten() {
+        let Some(definition) = loaded
+            .package
+            .definitions
+            .iter()
+            .find(|d| d.file == profile.file)
+        else {
+            continue;
+        };
+        for element in definition.json["snapshot"]["element"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
             let id = element["id"].as_str().unwrap_or_default();
             let parts: Vec<&str> = id.split('.').skip(1).collect();
             if parts.is_empty() || parts.iter().any(|p| p.contains("[x]:")) {
                 continue;
             }
-            let Some(node) = find(&profile.tree, &parts) else { continue };
+            let Some(node) = find(&profile.tree, &parts) else {
+                continue;
+            };
             checked += 1;
             let min = element["min"].as_u64().unwrap_or(0) as u32;
-            let max = match element["max"].as_str() { Some("*") => None, Some(m) => m.parse().ok(), None => None };
+            let max = match element["max"].as_str() {
+                Some("*") => None,
+                Some(m) => m.parse().ok(),
+                None => None,
+            };
             let ms = element["mustSupport"].as_bool().unwrap_or(false);
             if node.min != min || node.max != max || node.must_support != ms {
                 differ += 1;
                 if differ <= 25 {
-                    println!("{} {id}: tree {}..{:?} ms={} / snapshot {min}..{max:?} ms={ms}", profile.name, node.min, node.max, node.must_support);
+                    println!(
+                        "{} {id}: tree {}..{:?} ms={} / snapshot {min}..{max:?} ms={ms}",
+                        profile.name, node.min, node.max, node.must_support
+                    );
                 }
             }
         }
