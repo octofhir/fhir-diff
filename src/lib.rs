@@ -14,4 +14,4 @@ pub mod report;
 
 pub use diff::{Change, Filter, ProfileDiff, Report, Severity, Status, diff};
 pub use model::{Node, Pool, Profile};
-pub use package::{Loaded, Package, load};
+pub use package::{Definition, Loaded, Package, load};
