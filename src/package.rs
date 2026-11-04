@@ -2,7 +2,9 @@
 //! subfolder) or `name@version`, installed from the package registry into the local package
 //! store when it is not there yet.
 
-use std::collections::BTreeMap;
+#[cfg(feature = "registry")]
+use std::collections::VecDeque;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 #[cfg(feature = "registry")]
@@ -49,6 +51,47 @@ pub fn is_core(name: &str) -> bool {
     name.starts_with("hl7.fhir.r") && name.ends_with(".core")
 }
 
+/// Packages of value sets and code systems, which no profile is based on; some are very large
+/// (VSAC), so they are never read for bases.
+pub fn holds_no_profiles(name: &str) -> bool {
+    name.starts_with("hl7.terminology")
+        || matches!(
+            name,
+            "us.nlm.vsac" | "us.cdc.phinvads" | "ihe.formatcode.fhir"
+        )
+}
+
+/// The dependencies of `package` that may hold a base: neither core nor terminology packages.
+pub fn base_dependencies(package: &Package) -> impl Iterator<Item = (&str, &str)> {
+    package
+        .dependencies
+        .iter()
+        .filter(|(name, _)| !is_core(name) && !holds_no_profiles(name))
+        .map(|(name, version)| (name.as_str(), version.as_str()))
+}
+
+/// The base definitions `packages` use but none of them defines, core bases excepted.
+pub fn missing_bases<'a>(
+    packages: impl IntoIterator<Item = &'a Package> + Clone,
+) -> BTreeSet<String> {
+    let defined: BTreeSet<&str> = packages
+        .clone()
+        .into_iter()
+        .flat_map(|p| &p.definitions)
+        .filter_map(|d| d.json["url"].as_str())
+        .collect();
+    packages
+        .into_iter()
+        .flat_map(|p| &p.definitions)
+        .filter_map(|d| d.json["baseDefinition"].as_str())
+        .map(|url| url.split('|').next().unwrap_or(url))
+        .filter(|url| !url.starts_with(CORE_PREFIX) && !defined.contains(url))
+        .map(str::to_owned)
+        .collect()
+}
+
+const CORE_PREFIX: &str = "http://hl7.org/fhir/StructureDefinition/";
+
 /// Load `spec`: a folder, or `name@version` (installed with its dependencies when missing; needs
 /// the `registry` feature).
 pub fn load(spec: &str) -> Result<Loaded, String> {
@@ -88,14 +131,28 @@ fn from_registry(name: &str, version: &str) -> Result<Loaded, String> {
             .map_err(|e| e.to_string())?;
         let folder = installed_folder(&manager, name, version).await?;
         let package = read_folder(&folder)?;
-        let mut dependencies = Vec::new();
-        for (dep_name, dep_version) in &package.dependencies {
-            if is_core(dep_name) {
+        // Dependencies, transitively, only while a base is still missing.
+        let mut dependencies: Vec<Package> = Vec::new();
+        let mut seen = BTreeSet::from([package.id()]);
+        let mut queue: VecDeque<(String, String)> = base_dependencies(&package)
+            .map(|(n, v)| (n.to_owned(), v.to_owned()))
+            .collect();
+        while !missing_bases(std::iter::once(&package).chain(&dependencies)).is_empty() {
+            let Some((dep_name, dep_version)) = queue.pop_front() else {
+                break;
+            };
+            if !seen.insert(format!("{dep_name}@{dep_version}")) {
                 continue;
             }
             // A dependency that cannot be installed only costs the profiles based on it.
-            match installed_folder(&manager, dep_name, dep_version).await {
-                Ok(folder) => dependencies.push(read_folder(&folder)?),
+            match installed_folder(&manager, &dep_name, &dep_version).await {
+                Ok(folder) => {
+                    let dependency = read_folder(&folder)?;
+                    queue.extend(
+                        base_dependencies(&dependency).map(|(n, v)| (n.to_owned(), v.to_owned())),
+                    );
+                    dependencies.push(dependency);
+                }
                 Err(error) => eprintln!("warning: {dep_name}@{dep_version}: {error}"),
             }
         }
@@ -177,6 +234,11 @@ pub fn read_folder(folder: &Path) -> Result<Package, String> {
         let Ok(text) = std::fs::read_to_string(&path) else {
             continue;
         };
+        // Most files are examples, value sets and code systems: parse only what may be a
+        // definition.
+        if !text.contains("\"StructureDefinition\"") {
+            continue;
+        }
         let Ok(json) = serde_json::from_str::<Value>(&text) else {
             continue;
         };

@@ -192,3 +192,33 @@ fn a_filter_pairs_a_renamed_profile_by_url() {
         assert_eq!(report.profiles[0].status, Status::Unchanged, "{name}");
     }
 }
+
+/// Bases are looked for only where a profile can be: not in core or terminology packages, and
+/// not among the definitions already at hand.
+#[test]
+fn missing_bases_skip_core_terminology_and_known() {
+    use fhir_diff::package::{base_dependencies, missing_bases};
+    let root = env!("CARGO_MANIFEST_DIR");
+    let old = load(&format!("{root}/tests/fixtures/borrow/old")).unwrap();
+    let new = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+    assert_eq!(
+        missing_bases([&old.package]),
+        ["http://example.org/StructureDefinition/base-obs".to_owned()].into()
+    );
+    assert!(missing_bases([&new.package]).is_empty());
+
+    let mut package = old.package.clone();
+    package.dependencies = [
+        ("hl7.fhir.r4.core", "4.0.1"),
+        ("hl7.terminology.r4", "7.0.1"),
+        ("us.nlm.vsac", "0.11.0"),
+        ("hl7.fhir.uv.sdc", "3.0.0"),
+    ]
+    .into_iter()
+    .map(|(n, v)| (n.to_owned(), v.to_owned()))
+    .collect();
+    assert_eq!(
+        base_dependencies(&package).collect::<Vec<_>>(),
+        [("hl7.fhir.uv.sdc", "3.0.0")]
+    );
+}

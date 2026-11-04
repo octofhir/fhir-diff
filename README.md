@@ -17,7 +17,7 @@ package store along with the package's dependencies, or a folder holding an unpa
 `package/` subfolder or the files directly).
 
 The first report is [US Core 6.1.0 → 9.0.0](reports/us-core-6.1.0-to-9.0.0.md). It compares 71
-profiles and extensions: 12 added, 1 removed, 47 changed, with 64 breaking changes.
+profiles and extensions: 12 added, 1 removed, 47 changed, with 66 breaking changes.
 
 ## How it works
 
@@ -75,14 +75,15 @@ the package publishes, on min, max and mustSupport of every element:
 | Package | Elements | Agree |
 |---|---:|---:|
 | `hl7.fhir.us.core@9.0.0` | 2,455 | 99.4% |
-| `hl7.fhir.us.core@6.1.0` | 2,116 | 99.1% |
+| `hl7.fhir.us.core@6.1.0` | 2,133 | 99.3% |
 
 Known gaps:
 
-- When a package does not list a dependency that one of its profiles is based on (US Core
-  6.1.0 does not list SDC), the base is taken from the other package's dependencies when it has
-  one with the same canonical URL, and over the core type otherwise. The report says which under
-  *Notes*.
+- Bases are looked for in the package's dependencies, transitively, while one is still missing;
+  value set and code system packages (`hl7.terminology.*`, VSAC, PHIN VADS) are never read. When
+  no dependency defines a base, it is taken from the other package's dependencies when it has
+  one with the same canonical URL, and the profile is compared over the core type otherwise. The
+  report says which under *Notes*.
 - mustSupport set on a choice through a type slice (`value[x]:valueCodeableConcept`) shows on
   the slice, not on the choice.
 - Value set content is not compared. A different value set under a required binding is a

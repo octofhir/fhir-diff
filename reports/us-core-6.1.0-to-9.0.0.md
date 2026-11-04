@@ -7,9 +7,9 @@
 | Removed | 1 |
 | Changed | 47 |
 | Unchanged | 11 |
-| Breaking changes | 64 |
-| Warnings | 213 |
-| Other changes | 76 |
+| Breaking changes | 66 |
+| Warnings | 214 |
+| Other changes | 80 |
 
 ## Breaking changes by profile
 
@@ -41,6 +41,7 @@
 | [USCoreProcedureProfile](#uscoreprocedureprofile) | 2 | 8 |
 | [USCoreProvenance](#uscoreprovenance) | 1 | 6 |
 | [USCorePulseOximetryProfile](#uscorepulseoximetryprofile) | 1 | 9 |
+| [USCoreQuestionnaireResponseProfile](#uscorequestionnaireresponseprofile) | 2 | 2 |
 | [USCoreRaceExtension](#uscoreraceextension) | 1 | 0 |
 | [USCoreRespiratoryRateProfile](#uscorerespiratoryrateprofile) | 1 | 7 |
 | [USCoreServiceRequestProfile](#uscoreservicerequestprofile) | 1 | 2 |
@@ -712,7 +713,14 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| **breaking** | `invariant-added` | `QuestionnaireResponse` | Invariant sdcqr-3: Can either have source or source extension, but not both |
 | warning | `target-narrowed` | `QuestionnaireResponse.author` | Target http://hl7.org/fhir/StructureDefinition/Device narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-device |
+| info | `slice-added` | `QuestionnaireResponse.extension:adheresTo` | Optional slice adheresTo was added |
+| info | `slice-added` | `QuestionnaireResponse.extension:triggeredBy` | Optional slice triggeredBy was added |
+| **breaking** | `invariant-added` | `QuestionnaireResponse.item` | Invariant qrs-2: Repeated answers are combined in the answers array of a single item |
+| info | `slice-added` | `QuestionnaireResponse.item.answer.extension:itemWeight` | Optional slice itemWeight was added |
+| warning | `slice-removed` | `QuestionnaireResponse.item.answer.extension:ordinalValue` | Slice ordinalValue was removed |
+| info | `slice-added` | `QuestionnaireResponse.source.extension:r5Source` | Optional slice r5Source was added |
 | info | `target-added` | `QuestionnaireResponse.subject` | Target http://hl7.org/fhir/StructureDefinition/Resource is allowed |
 
 ### USCoreRaceExtension
@@ -823,7 +831,3 @@
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/RelatedPerson narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson |
 | **breaking** | `must-support-added` | `Observation.performer` | Became mustSupport |
 
-## Notes
-
-- hl7.fhir.us.core@6.1.0: base http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaireresponse is in no listed dependency; taken from hl7.fhir.us.core@9.0.0's
-- hl7.fhir.us.core@6.1.0: base http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaireresponsecommon is in no listed dependency; taken from hl7.fhir.us.core@9.0.0's

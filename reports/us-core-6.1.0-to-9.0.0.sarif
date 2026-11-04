@@ -8380,6 +8380,34 @@
           "ruleId": "must-support-added"
         },
         {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse: Invariant sdcqr-3: Can either have source or source extension, but not both"
+          },
+          "properties": {
+            "new": "source.count() + extension.where(url='http://hl7.org/fhir/5.0/StructureDefinition/extension-QuestionnaireResponse.source').count() <=1",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
           "level": "warning",
           "locations": [
             {
@@ -8406,6 +8434,174 @@
             "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
           },
           "ruleId": "target-narrowed"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.extension:adheresTo",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.extension:adheresTo"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.extension:adheresTo: Optional slice adheresTo was added"
+          },
+          "properties": {
+            "new": "adheresTo",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "slice-added"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.extension:triggeredBy",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.extension:triggeredBy"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.extension:triggeredBy: Optional slice triggeredBy was added"
+          },
+          "properties": {
+            "new": "triggeredBy",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "slice-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item: Invariant qrs-2: Repeated answers are combined in the answers array of a single item"
+          },
+          "properties": {
+            "new": "repeat(answer|item).select(item.where(answer.value.exists()).linkId.isDistinct()).allTrue()",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item.answer.extension:itemWeight",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item.answer.extension:itemWeight"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item.answer.extension:itemWeight: Optional slice itemWeight was added"
+          },
+          "properties": {
+            "new": "itemWeight",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "slice-added"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item.answer.extension:ordinalValue",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item.answer.extension:ordinalValue"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item.answer.extension:ordinalValue: Slice ordinalValue was removed"
+          },
+          "properties": {
+            "new": null,
+            "old": "ordinalValue",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "slice-removed"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.source.extension:r5Source",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.source.extension:r5Source"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.source.extension:r5Source: Optional slice r5Source was added"
+          },
+          "properties": {
+            "new": "r5Source",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "slice-added"
         },
         {
           "level": "note",
