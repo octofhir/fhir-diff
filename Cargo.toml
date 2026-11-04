@@ -1,0 +1,33 @@
+[package]
+name = "fhir-diff"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["OctoFHIR Team"]
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/octofhir/fhir-diff"
+homepage = "https://github.com/octofhir/fhir-diff"
+description = "Semantic diff of FHIR packages and profiles with a breaking-change gate"
+keywords = ["fhir", "diff", "profiles", "healthcare", "ci"]
+categories = ["development-tools", "command-line-utilities"]
+
+[[bin]]
+name = "fhir-diff"
+path = "src/main.rs"
+
+[dependencies]
+octofhir-fhirschema = { version = "0.3.35", default-features = false }
+octofhir-canonical-manager = { version = "0.2.10", default-features = false, features = ["sqlite"] }
+tokio = { version = "1", features = ["rt"] }
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+pretty_assertions = "1"
+
+# Until octofhir-fhirschema 0.3.36 is released: slice-first extension elements and inherited
+# overlays convert correctly only with its local fixes. Remove before publishing.
+[patch.crates-io]
+octofhir-fhirschema = { path = "../fhirschema/octofhir-fhirschema" }

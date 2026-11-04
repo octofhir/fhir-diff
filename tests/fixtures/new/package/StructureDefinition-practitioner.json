@@ -1,0 +1,21 @@
+{
+ "resourceType": "StructureDefinition",
+ "url": "http://example.org/StructureDefinition/practitioner",
+ "version": "2.0.0",
+ "name": "ExamplePractitioner",
+ "status": "active",
+ "kind": "resource",
+ "abstract": false,
+ "type": "Practitioner",
+ "derivation": "constraint",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Practitioner",
+ "fhirVersion": "4.0.1",
+ "differential": {
+  "element": [
+   {
+    "id": "Practitioner",
+    "path": "Practitioner"
+   }
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "resourceType": "StructureDefinition",
+ "url": "http://example.org/StructureDefinition/retired",
+ "version": "1.0.0",
+ "name": "Retired",
+ "status": "active",
+ "kind": "resource",
+ "abstract": false,
+ "type": "Observation",
+ "derivation": "constraint",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Observation",
+ "fhirVersion": "4.0.1",
+ "differential": {
+  "element": [
+   {
+    "id": "Observation",
+    "path": "Observation"
+   }
+  ]
+ }
+}

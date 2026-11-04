@@ -1,0 +1,177 @@
+//! FHIR packages as the diff reads them: a folder (an unpacked package, or its `package`
+//! subfolder) or `name@version`, installed from the package registry into the local package
+//! store when it is not there yet.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use octofhir_canonical_manager::{CanonicalManager, FcmConfig};
+use serde_json::Value;
+
+/// A StructureDefinition as found in a package.
+#[derive(Debug, Clone)]
+pub struct Definition {
+    /// File name inside the package (`StructureDefinition-us-core-patient.json`).
+    pub file: String,
+    pub json: Value,
+}
+
+/// The StructureDefinitions of a package and what the package says about itself.
+#[derive(Debug, Clone, Default)]
+pub struct Package {
+    pub name: String,
+    pub version: String,
+    /// `fhirVersions` of the manifest (`4.0.1`).
+    pub fhir_versions: Vec<String>,
+    /// `dependencies` of the manifest: name → version.
+    pub dependencies: BTreeMap<String, String>,
+    pub definitions: Vec<Definition>,
+}
+
+impl Package {
+    /// `name@version`.
+    pub fn id(&self) -> String {
+        format!("{}@{}", self.name, self.version)
+    }
+}
+
+/// A package and the packages it depends on (core packages excepted: their definitions are
+/// built in), whose definitions profiles may be based on.
+#[derive(Debug, Clone)]
+pub struct Loaded {
+    pub package: Package,
+    pub dependencies: Vec<Package>,
+}
+
+/// Core packages: their StructureDefinitions come from the built-in FHIR Schemas.
+fn is_core(name: &str) -> bool {
+    name.starts_with("hl7.fhir.r") && name.ends_with(".core")
+}
+
+/// Load `spec`: a folder, or `name@version` (installed with its dependencies when missing).
+pub fn load(spec: &str) -> Result<Loaded, String> {
+    let path = Path::new(spec);
+    if path.is_dir() {
+        let package = read_folder(&package_folder(path))?;
+        return Ok(Loaded {
+            package,
+            dependencies: Vec::new(),
+        });
+    }
+    let Some((name, version)) = spec.split_once('@') else {
+        return Err(format!("`{spec}` is neither a folder nor name@version"));
+    };
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| format!("cannot start the runtime: {e}"))?;
+    runtime.block_on(async {
+        let config = FcmConfig::load().await.map_err(|e| e.to_string())?;
+        let manager = CanonicalManager::new(config)
+            .await
+            .map_err(|e| e.to_string())?;
+        let folder = installed_folder(&manager, name, version).await?;
+        let package = read_folder(&folder)?;
+        let mut dependencies = Vec::new();
+        for (dep_name, dep_version) in &package.dependencies {
+            if is_core(dep_name) {
+                continue;
+            }
+            // A dependency that cannot be installed only costs the profiles based on it.
+            match installed_folder(&manager, dep_name, dep_version).await {
+                Ok(folder) => dependencies.push(read_folder(&folder)?),
+                Err(error) => eprintln!("warning: {dep_name}@{dep_version}: {error}"),
+            }
+        }
+        Ok(Loaded {
+            package,
+            dependencies,
+        })
+    })
+}
+
+async fn installed_folder(
+    manager: &CanonicalManager,
+    name: &str,
+    version: &str,
+) -> Result<PathBuf, String> {
+    let spec = format!("{name}@{version}");
+    let installed = manager.list_packages().await.map_err(|e| e.to_string())?;
+    if !installed.iter().any(|p| p == &spec) {
+        manager
+            .install_package(name, version)
+            .await
+            .map_err(|e| format!("cannot install {spec}: {e}"))?;
+    }
+    let dir = manager
+        .package_dir(name, version)
+        .await
+        .map_err(|e| format!("{spec}: {e}"))?;
+    Ok(package_folder(&dir))
+}
+
+/// The folder holding the package's resources: `package/` when there is one.
+fn package_folder(path: &Path) -> PathBuf {
+    let inner = path.join("package");
+    if inner.is_dir() {
+        inner
+    } else {
+        path.to_path_buf()
+    }
+}
+
+/// The manifest and StructureDefinitions of an unpacked package.
+pub fn read_folder(folder: &Path) -> Result<Package, String> {
+    let manifest: Value = std::fs::read_to_string(folder.join("package.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or(Value::Null);
+    let text = |value: &Value| value.as_str().unwrap_or_default().to_owned();
+    let mut package = Package {
+        name: text(&manifest["name"]),
+        version: text(&manifest["version"]),
+        fhir_versions: manifest["fhirVersions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v.as_str().map(str::to_owned))
+            .collect(),
+        dependencies: manifest["dependencies"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter_map(|(name, version)| Some((name.clone(), version.as_str()?.to_owned())))
+            .collect(),
+        definitions: Vec::new(),
+    };
+    if package.name.is_empty() {
+        package.name = folder
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+    }
+    let mut entries: Vec<PathBuf> = std::fs::read_dir(folder)
+        .map_err(|e| format!("{}: {e}", folder.display()))?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.extension().is_some_and(|e| e == "json"))
+        .collect();
+    entries.sort();
+    for path in entries {
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        let Ok(json) = serde_json::from_str::<Value>(&text) else {
+            continue;
+        };
+        if json["resourceType"] == "StructureDefinition" {
+            package.definitions.push(Definition {
+                file: path
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+                json,
+            });
+        }
+    }
+    Ok(package)
+}

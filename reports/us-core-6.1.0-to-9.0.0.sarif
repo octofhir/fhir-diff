@@ -1,0 +1,2455 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "properties": {
+        "new": "hl7.fhir.us.core@9.0.0",
+        "old": "hl7.fhir.us.core@6.1.0"
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/head-occipital-frontal-circumference-percentile#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-head-occipital-frontal-circumference-percentile.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/head-occipital-frontal-circumference-percentile"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/pediatric-bmi-for-age#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-pediatric-bmi-for-age.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/pediatric-bmi-for-age"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/pediatric-weight-for-height#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-pediatric-weight-for-height.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/pediatric-weight-for-height"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-blood-pressure.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-bmi#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-bmi.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-bmi"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-height#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-body-height.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-height"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-temperature#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-body-temperature.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-temperature"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-weight#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-body-weight.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-weight"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-careplan#CarePlan.category",
+                  "kind": "member",
+                  "name": "CarePlan.category"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-careplan.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "CarePlan.category: example → preferred"
+          },
+          "properties": {
+            "new": "preferred http://hl7.org/fhir/ValueSet/care-plan-category",
+            "old": "example http://hl7.org/fhir/ValueSet/care-plan-category",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-careplan"
+          },
+          "ruleId": "binding-stronger"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns#Condition.meta",
+                  "kind": "member",
+                  "name": "Condition.meta"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-condition-problems-health-concerns.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Condition.meta: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns#Condition.meta.lastUpdated",
+                  "kind": "member",
+                  "name": "Condition.meta.lastUpdated"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-condition-problems-health-concerns.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Condition.meta.lastUpdated: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab#DiagnosticReport.encounter",
+                  "kind": "member",
+                  "name": "DiagnosticReport.encounter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-diagnosticreport-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "DiagnosticReport.encounter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab#DiagnosticReport.meta",
+                  "kind": "member",
+                  "name": "DiagnosticReport.meta"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-diagnosticreport-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "DiagnosticReport.meta: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab#DiagnosticReport.meta.lastUpdated",
+                  "kind": "member",
+                  "name": "DiagnosticReport.meta.lastUpdated"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-diagnosticreport-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "DiagnosticReport.meta.lastUpdated: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab#DiagnosticReport.resultsInterpreter",
+                  "kind": "member",
+                  "name": "DiagnosticReport.resultsInterpreter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-diagnosticreport-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "DiagnosticReport.resultsInterpreter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-note#DiagnosticReport.resultsInterpreter",
+                  "kind": "member",
+                  "name": "DiagnosticReport.resultsInterpreter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-diagnosticreport-note.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "DiagnosticReport.resultsInterpreter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-note"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter#Encounter.meta",
+                  "kind": "member",
+                  "name": "Encounter.meta"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-encounter.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Encounter.meta: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter#Encounter.meta.lastUpdated",
+                  "kind": "member",
+                  "name": "Encounter.meta.lastUpdated"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-encounter.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Encounter.meta.lastUpdated: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-goal#Goal.expressedBy",
+                  "kind": "member",
+                  "name": "Goal.expressedBy"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-goal.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Goal.expressedBy: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-goal"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-head-circumference#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-head-circumference.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-head-circumference"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-heart-rate#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-heart-rate.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-heart-rate"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization#Immunization.encounter",
+                  "kind": "member",
+                  "name": "Immunization.encounter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-immunization.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Immunization.encounter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization#Immunization.location",
+                  "kind": "member",
+                  "name": "Immunization.location"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-immunization.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Immunization.location: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization#Immunization.lotNumber",
+                  "kind": "member",
+                  "name": "Immunization.lotNumber"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-immunization.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Immunization.lotNumber: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization#Immunization.performer",
+                  "kind": "member",
+                  "name": "Immunization.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-immunization.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Immunization.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization#Immunization.performer.actor",
+                  "kind": "member",
+                  "name": "Immunization.performer.actor"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-immunization.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Immunization.performer.actor: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device#Device",
+                  "kind": "member",
+                  "name": "Device"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-implantable-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device: The profile is not in the new package"
+          },
+          "properties": {
+            "new": null,
+            "old": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device"
+          },
+          "ruleId": "profile-removed"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.identifier",
+                  "kind": "member",
+                  "name": "Location.identifier"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.identifier: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.type",
+                  "kind": "member",
+                  "name": "Location.type"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.type: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.type.coding",
+                  "kind": "member",
+                  "name": "Location.type.coding"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.type.coding: min 0 → 1"
+          },
+          "properties": {
+            "new": "1",
+            "old": "0",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "min-increased"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.type.coding",
+                  "kind": "member",
+                  "name": "Location.type.coding"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.type.coding: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.type.coding.code",
+                  "kind": "member",
+                  "name": "Location.type.coding.code"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.type.coding.code: min 0 → 1"
+          },
+          "properties": {
+            "new": "1",
+            "old": "0",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "min-increased"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.type.coding.code",
+                  "kind": "member",
+                  "name": "Location.type.coding.code"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.type.coding.code: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.type.coding.system",
+                  "kind": "member",
+                  "name": "Location.type.coding.system"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.type.coding.system: min 0 → 1"
+          },
+          "properties": {
+            "new": "1",
+            "old": "0",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "min-increased"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location#Location.type.coding.system",
+                  "kind": "member",
+                  "name": "Location.type.coding.system"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-location.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Location.type.coding.system: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-location"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense#MedicationDispense.context",
+                  "kind": "member",
+                  "name": "MedicationDispense.context"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-medicationdispense.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MedicationDispense.context: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense#MedicationDispense.dosageInstruction.route",
+                  "kind": "member",
+                  "name": "MedicationDispense.dosageInstruction.route"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-medicationdispense.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MedicationDispense.dosageInstruction.route: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense#MedicationDispense.dosageInstruction.route",
+                  "kind": "member",
+                  "name": "MedicationDispense.dosageInstruction.route"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-medicationdispense.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MedicationDispense.dosageInstruction.route: example → extensible"
+          },
+          "properties": {
+            "new": "extensible http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1267.22",
+            "old": "example http://hl7.org/fhir/ValueSet/route-codes",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense"
+          },
+          "ruleId": "binding-stronger"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest#MedicationRequest.dosageInstruction.route",
+                  "kind": "member",
+                  "name": "MedicationRequest.dosageInstruction.route"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-medicationrequest.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MedicationRequest.dosageInstruction.route: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest#MedicationRequest.dosageInstruction.route",
+                  "kind": "member",
+                  "name": "MedicationRequest.dosageInstruction.route"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-medicationrequest.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MedicationRequest.dosageInstruction.route: example → extensible"
+          },
+          "properties": {
+            "new": "extensible http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1267.22",
+            "old": "example http://hl7.org/fhir/ValueSet/route-codes",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+          },
+          "ruleId": "binding-stronger"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result#Observation.encounter",
+                  "kind": "member",
+                  "name": "Observation.encounter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-clinical-result.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.encounter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-clinical-result.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab#Observation.encounter",
+                  "kind": "member",
+                  "name": "Observation.encounter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.encounter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab#Observation.interpretation",
+                  "kind": "member",
+                  "name": "Observation.interpretation"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.interpretation: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab#Observation.meta",
+                  "kind": "member",
+                  "name": "Observation.meta"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.meta: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab#Observation.meta.lastUpdated",
+                  "kind": "member",
+                  "name": "Observation.meta.lastUpdated"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.meta.lastUpdated: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab#Observation.referenceRange",
+                  "kind": "member",
+                  "name": "Observation.referenceRange"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.referenceRange: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab#Observation.referenceRange",
+                  "kind": "member",
+                  "name": "Observation.referenceRange"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-lab.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.referenceRange: Invariant us-core-22: The system SHALL be UCUM for coded quantity units."
+          },
+          "properties": {
+            "new": "(low.system.empty() or low.system = 'http://unitsofmeasure.org') and (high.system.empty() or high.system = 'http://unitsofmeasure.org')",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment#Observation.value",
+                  "kind": "member",
+                  "name": "Observation.value"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-observation-screening-assessment.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.value: Invariant us-core-3: The system SHALL be UCUM for coded quantity units."
+          },
+          "properties": {
+            "new": "ofType(Quantity).system.empty() or ofType(Quantity).system = 'http://unitsofmeasure.org'",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure#Procedure.encounter",
+                  "kind": "member",
+                  "name": "Procedure.encounter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-procedure.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Procedure.encounter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure#Procedure.reasonCode",
+                  "kind": "member",
+                  "name": "Procedure.reasonCode"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-procedure.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Procedure.reasonCode: example → extensible"
+          },
+          "properties": {
+            "new": "extensible http://hl7.org/fhir/us/core/ValueSet/us-core-condition-code",
+            "old": "example http://hl7.org/fhir/ValueSet/procedure-reason",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+          },
+          "ruleId": "binding-stronger"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-provenance#Provenance.agent:ProvenanceTransmitter.type",
+                  "kind": "member",
+                  "name": "Provenance.agent:ProvenanceTransmitter.type"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-provenance.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Provenance.agent:ProvenanceTransmitter.type: Fixed/pattern value changed"
+          },
+          "properties": {
+            "new": "{\"coding\":[{\"code\":\"transmitter\",\"system\":\"http://terminology.hl7.org/CodeSystem/provenance-participant-type\"}]}",
+            "old": "{\"coding\":[{\"code\":\"transmitter\",\"system\":\"http://hl7.org/fhir/us/core/CodeSystem/us-core-provenance-participant-type\"}]}",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-provenance"
+          },
+          "ruleId": "fixed-changed"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-pulse-oximetry#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-pulse-oximetry.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-pulse-oximetry"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse: Invariant sdcqr-3: Can either have source or source extension, but not both"
+          },
+          "properties": {
+            "new": "source.count() + extension.where(url='http://hl7.org/fhir/5.0/StructureDefinition/extension-QuestionnaireResponse.source').count() <=1",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.authored",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.authored"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.authored: min 0 → 1"
+          },
+          "properties": {
+            "new": "1",
+            "old": "0",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "min-increased"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.identifier",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.identifier"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.identifier: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item: Invariant qrs-2: Repeated answers are combined in the answers array of a single item"
+          },
+          "properties": {
+            "new": "repeat(answer|item).select(item.where(answer.value.exists()).linkId.isDistinct()).allTrue()",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item.answer",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item.answer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item.answer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item.answer.item",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item.answer.item"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item.answer.item: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item.item",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item.item"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item.item: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.item.text",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.item.text"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.item.text: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.questionnaire",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.questionnaire"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.questionnaire: min 0 → 1"
+          },
+          "properties": {
+            "new": "1",
+            "old": "0",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "min-increased"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse#QuestionnaireResponse.questionnaire.extension:questionnaireDisplay",
+                  "kind": "member",
+                  "name": "QuestionnaireResponse.questionnaire.extension:questionnaireDisplay"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-questionnaireresponse.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "QuestionnaireResponse.questionnaire.extension:questionnaireDisplay: New slice questionnaireDisplay is mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-race#Extension",
+                  "kind": "member",
+                  "name": "Extension"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-race.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Extension: Invariant us-core-23: If \"ASKU\" or \"UNK\" are present, then no other OMB race categories can be present."
+          },
+          "properties": {
+            "new": "extension.where(url = 'ombCategory').value.where(code in 'ASKU'|'UNK').exists() implies extension.where(url = 'ombCategory').count() = 1",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-race"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-respiratory-rate#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-respiratory-rate.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-respiratory-rate"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-servicerequest#ServiceRequest.encounter",
+                  "kind": "member",
+                  "name": "ServiceRequest.encounter"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-servicerequest.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ServiceRequest.encounter: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-servicerequest"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus#Observation",
+                  "kind": "member",
+                  "name": "Observation"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-smokingstatus.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation: Invariant us-core-24: Observation.code 72166-2|Tobacco smoking status or 11367-0|History of Tobacco use SHALL use valueCodeableConcept"
+          },
+          "properties": {
+            "new": "code.coding.where(code in '72166-2'|'11367-0').exists() implies value.is(CodeableConcept)",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus"
+          },
+          "ruleId": "invariant-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-smokingstatus.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus#Observation.value:valueCodeableConcept",
+                  "kind": "member",
+                  "name": "Observation.value:valueCodeableConcept"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-smokingstatus.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.value:valueCodeableConcept: New slice valueCodeableConcept is mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": null,
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen#Specimen.accessionIdentifier",
+                  "kind": "member",
+                  "name": "Specimen.accessionIdentifier"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-specimen.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Specimen.accessionIdentifier: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen#Specimen.collection.bodySite",
+                  "kind": "member",
+                  "name": "Specimen.collection.bodySite"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-specimen.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Specimen.collection.bodySite: example → extensible"
+          },
+          "properties": {
+            "new": "extensible http://hl7.org/fhir/ValueSet/body-site",
+            "old": "example http://hl7.org/fhir/ValueSet/body-site",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen"
+          },
+          "ruleId": "binding-stronger"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen#Specimen.identifier",
+                  "kind": "member",
+                  "name": "Specimen.identifier"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-specimen.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Specimen.identifier: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen"
+          },
+          "ruleId": "must-support-added"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-vital-signs#Observation.performer",
+                  "kind": "member",
+                  "name": "Observation.performer"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-vital-signs.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Observation.performer: Became mustSupport"
+          },
+          "properties": {
+            "new": "true",
+            "old": "false",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-vital-signs"
+          },
+          "ruleId": "must-support-added"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/octofhir/fhir-diff",
+          "name": "fhir-diff",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "profile-removed",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "A profile or extension definition was removed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "profile-added",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "A profile or extension definition was added"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "base-changed",
+              "properties": {
+                "severity": "warning"
+              },
+              "shortDescription": {
+                "text": "The profile is based on a different definition"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "min-increased",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "The minimum cardinality went up"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "min-decreased",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "The minimum cardinality went down"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "max-decreased",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "The maximum cardinality went down"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "max-increased",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "The maximum cardinality went up"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "type-removed",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "A type the element allowed is no longer allowed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "type-added",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "The element allows another type"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "target-removed",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "A reference target type is no longer allowed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "target-narrowed",
+              "properties": {
+                "severity": "warning"
+              },
+              "shortDescription": {
+                "text": "A reference target was narrowed to a profile of the same type"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "target-added",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "A reference may point to another profile"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "must-support-added",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "The element became mustSupport"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "must-support-removed",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "The element is no longer mustSupport"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "binding-stronger",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "The binding strength went up"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "binding-weaker",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "The binding strength went down"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "binding-added",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "A required or extensible binding was added"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "value-set-changed",
+              "properties": {
+                "severity": "warning"
+              },
+              "shortDescription": {
+                "text": "A required or extensible binding names another value set"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "invariant-added",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "An error invariant was added"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "invariant-warning-added",
+              "properties": {
+                "severity": "warning"
+              },
+              "shortDescription": {
+                "text": "A warning invariant was added"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "invariant-changed",
+              "properties": {
+                "severity": "warning"
+              },
+              "shortDescription": {
+                "text": "An invariant's expression changed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "invariant-removed",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "An invariant was removed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "fixed-added",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "A fixed or pattern value was added"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "fixed-changed",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "The fixed or pattern value changed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "fixed-removed",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "The fixed or pattern value was removed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "slicing-closed",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "Slicing became closed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "slicing-opened",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "Slicing became open"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "slice-added",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "An optional slice was added"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "slice-removed",
+              "properties": {
+                "severity": "warning"
+              },
+              "shortDescription": {
+                "text": "A slice was removed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "modifier-changed",
+              "properties": {
+                "severity": "warning"
+              },
+              "shortDescription": {
+                "text": "The isModifier flag changed"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

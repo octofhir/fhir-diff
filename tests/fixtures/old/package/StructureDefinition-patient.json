@@ -1,0 +1,66 @@
+{
+ "resourceType": "StructureDefinition",
+ "url": "http://example.org/StructureDefinition/patient",
+ "version": "1.0.0",
+ "name": "ExamplePatient",
+ "status": "active",
+ "kind": "resource",
+ "abstract": false,
+ "type": "Patient",
+ "derivation": "constraint",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+ "fhirVersion": "4.0.1",
+ "differential": {
+  "element": [
+   {
+    "id": "Patient",
+    "path": "Patient"
+   },
+   {
+    "id": "Patient.identifier",
+    "path": "Patient.identifier",
+    "min": 0,
+    "mustSupport": true
+   },
+   {
+    "id": "Patient.name",
+    "path": "Patient.name",
+    "min": 0,
+    "max": "*"
+   },
+   {
+    "id": "Patient.gender",
+    "path": "Patient.gender",
+    "binding": {
+     "strength": "preferred",
+     "valueSet": "http://hl7.org/fhir/ValueSet/administrative-gender"
+    }
+   },
+   {
+    "id": "Patient.generalPractitioner",
+    "path": "Patient.generalPractitioner",
+    "type": [
+     {
+      "code": "Reference",
+      "targetProfile": [
+       "http://hl7.org/fhir/StructureDefinition/Practitioner",
+       "http://hl7.org/fhir/StructureDefinition/Organization"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Patient.deceased[x]",
+    "path": "Patient.deceased[x]",
+    "type": [
+     {
+      "code": "boolean"
+     },
+     {
+      "code": "dateTime"
+     }
+    ]
+   }
+  ]
+ }
+}
