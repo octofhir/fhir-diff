@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+#[cfg(feature = "registry")]
 use octofhir_canonical_manager::{CanonicalManager, FcmConfig};
 use serde_json::Value;
 
@@ -44,11 +45,12 @@ pub struct Loaded {
 }
 
 /// Core packages: their StructureDefinitions come from the built-in FHIR Schemas.
-fn is_core(name: &str) -> bool {
+pub fn is_core(name: &str) -> bool {
     name.starts_with("hl7.fhir.r") && name.ends_with(".core")
 }
 
-/// Load `spec`: a folder, or `name@version` (installed with its dependencies when missing).
+/// Load `spec`: a folder, or `name@version` (installed with its dependencies when missing; needs
+/// the `registry` feature).
 pub fn load(spec: &str) -> Result<Loaded, String> {
     let path = Path::new(spec);
     if path.is_dir() {
@@ -61,6 +63,20 @@ pub fn load(spec: &str) -> Result<Loaded, String> {
     let Some((name, version)) = spec.split_once('@') else {
         return Err(format!("`{spec}` is neither a folder nor name@version"));
     };
+    from_registry(name, version)
+}
+
+#[cfg(not(feature = "registry"))]
+fn from_registry(name: &str, version: &str) -> Result<Loaded, String> {
+    Err(format!(
+        "{name}@{version}: loading from the package registry needs the `registry` feature"
+    ))
+}
+
+/// `name@version` from the local package store, installed from the registry with its
+/// dependencies when missing.
+#[cfg(feature = "registry")]
+fn from_registry(name: &str, version: &str) -> Result<Loaded, String> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -90,6 +106,7 @@ pub fn load(spec: &str) -> Result<Loaded, String> {
     })
 }
 
+#[cfg(feature = "registry")]
 async fn installed_folder(
     manager: &CanonicalManager,
     name: &str,

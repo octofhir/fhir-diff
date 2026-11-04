@@ -88,6 +88,27 @@ Known gaps:
 - Value set content is not compared. A different value set under a required binding is a
   warning, not an expansion diff.
 
+## Library
+
+```toml
+[dependencies]
+fhir-diff = { version = "0.1", default-features = false }
+```
+
+Without default features the crate reads packages from folders or from definitions you hand it
+(`Loaded`), and needs neither a network stack nor a package store. Features:
+
+- `registry`: `load("name@version")` installs from the FHIR package registry into the local
+  package store (octofhir-canonical-manager).
+- `cli` (default): the `fhir-diff` command; enables `registry`.
+
+```rust
+let (old, new) = (fhir_diff::load("./old")?, fhir_diff::load("./new")?);
+let (old_pool, new_pool) = fhir_diff::Pool::pair(&old, &new);
+let report = fhir_diff::diff("old", &old_pool, "new", &new_pool, &Default::default());
+println!("{}", fhir_diff::report::text(&report, fhir_diff::Severity::Info));
+```
+
 ## Install
 
 ```sh

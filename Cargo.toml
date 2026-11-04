@@ -11,16 +11,33 @@ homepage = "https://github.com/octofhir/fhir-diff"
 description = "Semantic diff of FHIR packages and profiles with a breaking-change gate"
 keywords = ["fhir", "diff", "profiles", "healthcare", "ci"]
 categories = ["development-tools", "command-line-utilities"]
+exclude = [".github/", "reports/"]
 
 [[bin]]
 name = "fhir-diff"
 path = "src/main.rs"
+required-features = ["cli"]
+
+[[example]]
+name = "selfcheck"
+required-features = ["registry"]
+
+[[example]]
+name = "dump"
+required-features = ["registry"]
+
+[features]
+default = ["cli"]
+# The `fhir-diff` command line.
+cli = ["registry", "dep:clap"]
+# `name@version` from the FHIR package registry, through the local package store.
+registry = ["dep:octofhir-canonical-manager", "dep:tokio"]
 
 [dependencies]
 octofhir-fhirschema = { version = "0.3.36", default-features = false }
-octofhir-canonical-manager = { version = "0.2.11", default-features = false, features = ["sqlite"] }
-tokio = { version = "1", features = ["rt"] }
-clap = { version = "4.6", features = ["derive"] }
+octofhir-canonical-manager = { version = "0.2.11", default-features = false, features = ["sqlite"], optional = true }
+tokio = { version = "1", features = ["rt"], optional = true }
+clap = { version = "4.6", features = ["derive"], optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
