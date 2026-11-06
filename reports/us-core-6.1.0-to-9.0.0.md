@@ -2,14 +2,14 @@
 
 | | Count |
 |---|---:|
-| Profiles compared | 71 |
-| Added | 12 |
-| Removed | 1 |
-| Changed | 47 |
+| Profiles compared | 70 |
+| Added | 11 |
+| Removed | 0 |
+| Changed | 48 |
 | Unchanged | 11 |
-| Breaking changes | 66 |
+| Breaking changes | 64 |
 | Warnings | 214 |
-| Other changes | 80 |
+| Other changes | 86 |
 
 ## Breaking changes by profile
 
@@ -24,6 +24,7 @@
 | [USCoreBodyTemperatureProfile](#uscorebodytemperatureprofile) | 1 | 7 |
 | [USCoreBodyWeightProfile](#uscorebodyweightprofile) | 1 | 7 |
 | [USCoreConditionProblemsHealthConcernsProfile](#uscoreconditionproblemshealthconcernsprofile) | 2 | 4 |
+| [USCoreDeviceProfile](#uscoredeviceprofile) | 1 | 0 |
 | [USCoreDiagnosticReportProfileLaboratoryReporting](#uscorediagnosticreportprofilelaboratoryreporting) | 4 | 4 |
 | [USCoreDiagnosticReportProfileNoteExchange](#uscorediagnosticreportprofilenoteexchange) | 1 | 3 |
 | [USCoreEncounterProfile](#uscoreencounterprofile) | 2 | 2 |
@@ -31,13 +32,11 @@
 | [USCoreHeadCircumferenceProfile](#uscoreheadcircumferenceprofile) | 1 | 7 |
 | [USCoreHeartRateProfile](#uscoreheartrateprofile) | 1 | 7 |
 | [USCoreImmunizationProfile](#uscoreimmunizationprofile) | 5 | 6 |
-| [USCoreImplantableDeviceProfile](#uscoreimplantabledeviceprofile) | 1 | 0 |
 | [USCoreLocationProfile](#uscorelocationprofile) | 8 | 2 |
 | [USCoreMedicationDispenseProfile](#uscoremedicationdispenseprofile) | 3 | 3 |
 | [USCoreMedicationRequestProfile](#uscoremedicationrequestprofile) | 2 | 2 |
 | [USCoreObservationClinicalResultProfile](#uscoreobservationclinicalresultprofile) | 2 | 8 |
 | [USCoreLaboratoryResultObservationProfile](#uscorelaboratoryresultobservationprofile) | 7 | 9 |
-| [USCoreObservationScreeningAssessmentProfile](#uscoreobservationscreeningassessmentprofile) | 1 | 2 |
 | [USCoreProcedureProfile](#uscoreprocedureprofile) | 2 | 8 |
 | [USCoreProvenance](#uscoreprovenance) | 1 | 6 |
 | [USCorePulseOximetryProfile](#uscorepulseoximetryprofile) | 1 | 9 |
@@ -45,7 +44,7 @@
 | [USCoreRaceExtension](#uscoreraceextension) | 1 | 0 |
 | [USCoreRespiratoryRateProfile](#uscorerespiratoryrateprofile) | 1 | 7 |
 | [USCoreServiceRequestProfile](#uscoreservicerequestprofile) | 1 | 2 |
-| [USCoreSmokingStatusProfile](#uscoresmokingstatusprofile) | 4 | 7 |
+| [USCoreSmokingStatusProfile](#uscoresmokingstatusprofile) | 3 | 7 |
 | [USCoreSpecimenProfile](#uscorespecimenprofile) | 3 | 1 |
 | [USCoreVitalSignsProfile](#uscorevitalsignsprofile) | 1 | 7 |
 
@@ -283,11 +282,18 @@
 
 ### USCoreDeviceProfile
 
-`http://hl7.org/fhir/us/core/StructureDefinition/us-core-device` — Device, Added
+`http://hl7.org/fhir/us/core/StructureDefinition/us-core-device` (6.1.0 → 9.0.0) — Device, Changed
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
-| info | `profile-added` | `Device` | The profile is new |
+| **breaking** | `profile-replaced` | `Device` | Takes over from http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device |
+| info | `must-support-removed` | `Device.distinctIdentifier` | No longer mustSupport |
+| info | `must-support-removed` | `Device.expirationDate` | No longer mustSupport |
+| info | `must-support-removed` | `Device.lotNumber` | No longer mustSupport |
+| info | `must-support-removed` | `Device.manufactureDate` | No longer mustSupport |
+| info | `min-decreased` | `Device.patient` | min 1 → 0 |
+| info | `must-support-removed` | `Device.serialNumber` | No longer mustSupport |
+| info | `must-support-removed` | `Device.udiCarrier` | No longer mustSupport |
 
 ### USCoreDiagnosticReportProfileLaboratoryReporting
 
@@ -425,14 +431,6 @@
 | warning | `target-narrowed` | `Immunization.performer.actor` | Target http://hl7.org/fhir/StructureDefinition/Practitioner narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner |
 | warning | `target-narrowed` | `Immunization.performer.actor` | Target http://hl7.org/fhir/StructureDefinition/PractitionerRole narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitionerrole |
 | **breaking** | `must-support-added` | `Immunization.performer.actor` | Became mustSupport |
-
-### USCoreImplantableDeviceProfile
-
-`http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device` — Device, Removed
-
-| Severity | Rule | Element | Change |
-|---|---|---|---|
-| **breaking** | `profile-removed` | `Device` | The profile is not in the new package |
 
 ### USCoreIndividualSexExtension
 
@@ -599,14 +597,13 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
-| info | `invariant-removed` | `Observation` | Invariant us-core-3 was removed |
 | info | `must-support-removed` | `Observation.category:screening-assessment` | No longer mustSupport |
 | warning | `value-set-changed` | `Observation.category:screening-assessment` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-screening-assessment-observation-category → http://hl7.org/fhir/us/core/ValueSet/us-core-screening-assessment-observation-maximum-category |
 | warning | `invariant-changed` | `Observation.effective` | Invariant us-core-1 changed |
 | info | `target-added` | `Observation.subject` | Target http://hl7.org/fhir/StructureDefinition/Group is allowed |
 | info | `target-added` | `Observation.subject` | Target http://hl7.org/fhir/us/core/StructureDefinition/us-core-device is allowed |
 | info | `target-added` | `Observation.subject` | Target http://hl7.org/fhir/us/core/StructureDefinition/us-core-location is allowed |
-| **breaking** | `invariant-added` | `Observation.value` | Invariant us-core-3: The system SHALL be UCUM for coded quantity units. |
+| info | `invariant-moved` | `Observation.value` | Invariant us-core-3 moved from Observation |
 
 ### USCoreObservationSexualOrientationProfile
 
@@ -789,7 +786,6 @@
 | **breaking** | `must-support-added` | `Observation.performer` | Became mustSupport |
 | info | `invariant-removed` | `Observation.value` | Invariant us-core-3 was removed |
 | info | `slice-added` | `Observation.value:valueCodeableConcept` | Optional slice valueCodeableConcept was added |
-| **breaking** | `must-support-added` | `Observation.value:valueCodeableConcept` | New slice valueCodeableConcept is mustSupport |
 | info | `slice-added` | `Observation.value:valueQuantity` | Optional slice valueQuantity was added |
 | **breaking** | `must-support-added` | `Observation.value:valueQuantity` | New slice valueQuantity is mustSupport |
 

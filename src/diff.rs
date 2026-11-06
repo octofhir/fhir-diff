@@ -2,9 +2,9 @@
 //! classified by what it does to existing data and implementations.
 //!
 //! **Breaking**: an instance valid against the old profile may be invalid against the new one,
-//! or an implementer gains an obligation — a profile removed, `min` up, `max` down, a type or
-//! reference target removed, a new mustSupport, a stronger binding, a new error invariant, a new
-//! or changed fixed/pattern value, slicing closed, a required slice added.
+//! or an implementer gains an obligation — a profile removed or replaced, `min` up, `max` down,
+//! a type or reference target removed, a new mustSupport, a stronger binding, a new error
+//! invariant, a new or changed fixed/pattern value, slicing closed, a required slice added.
 //! **Warning**: may break, depending on content the diff does not see — a different value set
 //! under a required or extensible binding, a changed invariant expression, a different base, a
 //! changed modifier flag, a new warning invariant.
@@ -45,6 +45,11 @@ pub const RULES: &[(&str, Severity, &str)] = &[
         "profile-added",
         Severity::Info,
         "A profile or extension definition was added",
+    ),
+    (
+        "profile-replaced",
+        Severity::Breaking,
+        "A profile gave way to one with another canonical URL: each is the only one of its type removed or added",
     ),
     (
         "base-changed",
@@ -147,6 +152,11 @@ pub const RULES: &[(&str, Severity, &str)] = &[
         "An invariant's expression changed",
     ),
     (
+        "invariant-moved",
+        Severity::Info,
+        "An invariant moved to another element and says the same from there",
+    ),
+    (
         "invariant-removed",
         Severity::Info,
         "An invariant was removed",
@@ -220,6 +230,9 @@ pub struct ProfileDiff {
     pub title: Option<String>,
     pub type_name: String,
     pub status: Status,
+    /// Canonical URL of the profile this one took over from.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub old_version: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -298,11 +311,28 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
     };
     let (old_profiles, new_profiles) = (keep(old_all), keep(new_all));
     let urls: BTreeSet<&String> = old_profiles.keys().chain(new_profiles.keys()).collect();
+    let replacements = replacements(&old_profiles, &new_profiles);
+    let replaced: BTreeSet<&String> = replacements.values().collect();
     let mut profiles = Vec::new();
     for url in urls {
-        let entry = match (old_profiles.get(url), new_profiles.get(url)) {
+        if replaced.contains(url) {
+            continue;
+        }
+        let predecessor = replacements
+            .get(url)
+            .and_then(|previous| old_profiles.get(previous));
+        let entry = match (predecessor.or(old_profiles.get(url)), new_profiles.get(url)) {
             (Some(o), Some(n)) => {
                 let mut changes = Vec::new();
+                if o.url != n.url {
+                    changes.push(change(
+                        "profile-replaced",
+                        &n.type_name,
+                        &format!("Takes over from {}", o.url),
+                        Some(o.url.clone()),
+                        Some(n.url.clone()),
+                    ));
+                }
                 if o.base != n.base {
                     changes.push(change(
                         "base-changed",
@@ -316,8 +346,12 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
                     old,
                     new,
                     changes: &mut changes,
+                    invariants_added: Vec::new(),
+                    invariants_removed: Vec::new(),
                 };
                 walker.node(&n.type_name, &n.type_name, &o.tree, &n.tree);
+                let (added, removed) = (walker.invariants_added, walker.invariants_removed);
+                fold_moved_invariants(&mut changes, &added, &removed);
                 ProfileDiff {
                     url: url.clone(),
                     name: n.name.clone(),
@@ -328,6 +362,7 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
                     } else {
                         Status::Changed
                     },
+                    replaces: (o.url != n.url).then(|| o.url.clone()),
                     old_version: o.version.clone(),
                     new_version: n.version.clone(),
                     file: n.file.clone(),
@@ -340,6 +375,7 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
                 title: o.title.clone(),
                 type_name: o.type_name.clone(),
                 status: Status::Removed,
+                replaces: None,
                 old_version: o.version.clone(),
                 new_version: None,
                 file: o.file.clone(),
@@ -357,6 +393,7 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
                 title: n.title.clone(),
                 type_name: n.type_name.clone(),
                 status: Status::Added,
+                replaces: None,
                 old_version: None,
                 new_version: n.version.clone(),
                 file: n.file.clone(),
@@ -402,6 +439,128 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
     }
 }
 
+/// Profiles that took over from another under a new canonical URL, new URL to old. A package
+/// says nothing about this, so the pair is inferred, and only where it leaves no choice: the one
+/// profile of a type removed and the one added. Extensions are left out, since two of them on
+/// the same type say nothing about each other.
+fn replacements(
+    old: &BTreeMap<String, Profile>,
+    new: &BTreeMap<String, Profile>,
+) -> BTreeMap<String, String> {
+    let only_here = |side: &'_ BTreeMap<String, Profile>, other: &BTreeMap<String, Profile>| {
+        let mut by_type: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for profile in side.values() {
+            if !other.contains_key(&profile.url) && profile.type_name != "Extension" {
+                by_type
+                    .entry(profile.type_name.clone())
+                    .or_default()
+                    .push(profile.url.clone());
+            }
+        }
+        by_type
+    };
+    let (removed, added) = (only_here(old, new), only_here(new, old));
+    removed
+        .iter()
+        .filter_map(
+            |(type_name, urls)| match (urls.as_slice(), added.get(type_name)?.as_slice()) {
+                ([previous], [next]) => Some((next.clone(), previous.clone())),
+                _ => None,
+            },
+        )
+        .collect()
+}
+
+/// An invariant found on one element and gone from another.
+struct InvariantSite {
+    key: String,
+    severity: String,
+    /// Its change in the profile's list.
+    index: usize,
+}
+
+/// An invariant that left one element and arrived on another is one change, not a removal and
+/// an addition.
+fn fold_moved_invariants(
+    changes: &mut Vec<Change>,
+    added: &[InvariantSite],
+    removed: &[InvariantSite],
+) {
+    let mut folded = BTreeSet::new();
+    for site in added {
+        let Some(from) = removed
+            .iter()
+            .find(|r| r.key == site.key && !folded.contains(&r.index))
+        else {
+            continue;
+        };
+        let origin = changes[from.index].clone();
+        let (old_expression, arrival) = (origin.old.unwrap_or_default(), &mut changes[site.index]);
+        let new_expression = arrival.new.clone().unwrap_or_default();
+        let same = from.severity == site.severity
+            && same_after_move(
+                &origin.path,
+                &old_expression,
+                &arrival.path,
+                &new_expression,
+            );
+        let (rule, message) = if same {
+            (
+                "invariant-moved",
+                format!("Invariant {} moved from {}", site.key, origin.path),
+            )
+        } else {
+            (
+                "invariant-changed",
+                format!(
+                    "Invariant {} moved from {} and changed",
+                    site.key, origin.path
+                ),
+            )
+        };
+        arrival.rule = rule;
+        arrival.severity = severity_of(rule);
+        arrival.message = message;
+        arrival.old = Some(old_expression);
+        folded.insert(from.index);
+    }
+    let mut index = 0;
+    changes.retain(|_| {
+        index += 1;
+        !folded.contains(&(index - 1))
+    });
+}
+
+/// Whether two expressions say the same from their own elements: `value.ofType(Quantity)` on
+/// `Observation` is `ofType(Quantity)` on `Observation.value`.
+fn same_after_move(from: &str, old: &str, to: &str, new: &str) -> bool {
+    match (to.strip_prefix(from), from.strip_prefix(to)) {
+        (Some(tail), _) if tail.starts_with('.') => relative_to(old, &tail[1..]) == new,
+        (_, Some(tail)) if tail.starts_with('.') => relative_to(new, &tail[1..]) == old,
+        _ => old == new,
+    }
+}
+
+/// `expression` with the leading `element.` taken off every path that starts with it.
+fn relative_to(expression: &str, element: &str) -> String {
+    let prefix = format!("{element}.");
+    let mut result = String::new();
+    let mut rest = expression;
+    while let Some(at) = rest.find(&prefix) {
+        result.push_str(&rest[..at]);
+        let inside_a_path = result
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_alphanumeric() || c == '.' || c == '_');
+        if inside_a_path {
+            result.push_str(&prefix);
+        }
+        rest = &rest[at + prefix.len()..];
+    }
+    result.push_str(rest);
+    result
+}
+
 fn change(
     rule: &'static str,
     path: &str,
@@ -427,6 +586,8 @@ struct Walker<'a> {
     old: &'a Pool,
     new: &'a Pool,
     changes: &'a mut Vec<Change>,
+    invariants_added: Vec<InvariantSite>,
+    invariants_removed: Vec<InvariantSite>,
 }
 
 impl Walker<'_> {
@@ -451,13 +612,22 @@ impl Walker<'_> {
     /// Compare two versions of one element; `type_name` is the element's own type, for
     /// looking up children only one version constrains.
     fn node(&mut self, path: &str, type_name: &str, old: &Node, new: &Node) {
-        self.element(path, type_name, old, new, false);
+        self.element(path, type_name, old, new, false, &BTreeMap::new());
     }
 
     /// Compare an element; a choice `variant` (`valueQuantity`) repeats what its choice
     /// element says about cardinality, flags, invariants and type slices, so only its own
-    /// binding, value and children are compared.
-    fn element(&mut self, path: &str, type_name: &str, old: &Node, new: &Node, variant: bool) {
+    /// binding, value and children are compared. `old_siblings` are the elements next to `old`,
+    /// where a choice keeps its variants.
+    fn element(
+        &mut self,
+        path: &str,
+        type_name: &str,
+        old: &Node,
+        new: &Node,
+        variant: bool,
+        old_siblings: &BTreeMap<String, Node>,
+    ) {
         if !variant {
             self.cardinality(path, old, new);
             self.types(path, old, new);
@@ -479,14 +649,19 @@ impl Walker<'_> {
                 .unwrap_or_default();
             let variant = is_variant(&new.children, name) || is_variant(&old.children, name);
             match (o, n) {
-                (Some(o), Some(n)) => self.element(&child_path, &child_type, o, n, variant),
+                (Some(o), Some(n)) => {
+                    if variant && choice_settled(old, new, name) {
+                        self.flags(&child_path, o, n);
+                    }
+                    self.element(&child_path, &child_type, o, n, variant, &old.children);
+                }
                 (Some(o), None) => {
                     let base = self.base(type_name, name, o);
-                    self.element(&child_path, &child_type, o, &base, variant);
+                    self.element(&child_path, &child_type, o, &base, variant, &old.children);
                 }
                 (None, Some(n)) => {
                     let base = self.base(type_name, name, n);
-                    self.element(&child_path, &child_type, &base, n, variant);
+                    self.element(&child_path, &child_type, &base, n, variant, &old.children);
                 }
                 (None, None) => {}
             }
@@ -525,7 +700,10 @@ impl Walker<'_> {
                             Some(slice.clone()),
                         );
                     }
-                    if n.must_support {
+                    // A type slice of a choice asks for nothing new when that type already was
+                    // mustSupport.
+                    let supported = old_siblings.get(slice).is_some_and(|v| v.must_support);
+                    if n.must_support && !supported {
                         self.push(
                             "must-support-added",
                             &slice_path,
@@ -779,6 +957,11 @@ impl Walker<'_> {
                     } else {
                         "invariant-warning-added"
                     };
+                    self.invariants_added.push(InvariantSite {
+                        key: key.clone(),
+                        severity: constraint.severity.clone(),
+                        index: self.changes.len(),
+                    });
                     self.push(
                         rule,
                         path,
@@ -801,6 +984,11 @@ impl Walker<'_> {
         }
         for (key, constraint) in &old.constraints {
             if !new.constraints.contains_key(key) {
+                self.invariants_removed.push(InvariantSite {
+                    key: key.clone(),
+                    severity: constraint.severity.clone(),
+                    index: self.changes.len(),
+                });
                 self.push(
                     "invariant-removed",
                     path,
@@ -862,6 +1050,61 @@ impl Walker<'_> {
     }
 }
 
+/// A variant's own mustSupport means something only while its choice stays put: a choice whose
+/// flag changed is reported itself, and one sliced by type speaks through its slices.
+fn choice_settled(old: &Node, new: &Node, variant: &str) -> bool {
+    let choice = |parent: &'_ Node| {
+        parent
+            .children
+            .values()
+            .find(|c| c.types.contains(variant))
+            .map(|c| (c.must_support, c.slices.is_empty()))
+    };
+    matches!(
+        (choice(old), choice(new)),
+        (Some((before, true)), Some((after, true))) if before == after
+    )
+}
+
 fn join(set: &BTreeSet<String>) -> String {
     set.iter().cloned().collect::<Vec<_>>().join(", ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_expression_reads_the_same_from_a_child_element() {
+        let old = "value.ofType(Quantity).system.empty() or value.ofType(Quantity).system = 'u'";
+        let new = "ofType(Quantity).system.empty() or ofType(Quantity).system = 'u'";
+        assert!(same_after_move(
+            "Observation",
+            old,
+            "Observation.value",
+            new
+        ));
+        assert!(same_after_move(
+            "Observation.value",
+            new,
+            "Observation",
+            old
+        ));
+        // The same text on another element means something else.
+        assert!(!same_after_move(
+            "Observation",
+            old,
+            "Observation.value",
+            old
+        ));
+    }
+
+    #[test]
+    fn only_paths_that_start_with_the_element_are_rewritten() {
+        assert_eq!(
+            relative_to("a.value.b or value.c", "value"),
+            "a.value.b or c"
+        );
+        assert_eq!(relative_to("myvalue.x", "value"), "myvalue.x");
+    }
 }

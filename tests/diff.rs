@@ -222,3 +222,65 @@ fn missing_bases_skip_core_terminology_and_known() {
         [("hl7.fhir.uv.sdc", "3.0.0")]
     );
 }
+
+fn moves() -> Report {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let old = load(&format!("{root}/tests/fixtures/moves/old")).expect("old package");
+    let new = load(&format!("{root}/tests/fixtures/moves/new")).expect("new package");
+    diff(
+        &old.package.id(),
+        &Pool::new(&old),
+        &new.package.id(),
+        &Pool::new(&new),
+        &Filter::default(),
+    )
+}
+
+#[test]
+fn the_only_profile_of_a_type_gone_and_added_is_a_replacement() {
+    // US Core 9.0.0: us-core-device took over from us-core-implantable-device.
+    let report = moves();
+    let device = report
+        .profiles
+        .iter()
+        .find(|p| p.type_name == "Device")
+        .expect("one entry for the pair");
+    assert_eq!(
+        report
+            .profiles
+            .iter()
+            .filter(|p| p.type_name == "Device")
+            .count(),
+        1
+    );
+    assert_eq!(device.status, Status::Changed);
+    assert_eq!(
+        device.replaces.as_deref(),
+        Some("http://example.org/StructureDefinition/implant")
+    );
+    let replaced = change(&report, "profile-replaced", "Device").expect("replacement");
+    assert_eq!(replaced.severity, Severity::Breaking);
+    // What differs is still compared.
+    assert!(change(&report, "must-support-removed", "Device.lotNumber").is_some());
+    assert!(change(&report, "profile-removed", "Device").is_none());
+}
+
+#[test]
+fn an_invariant_that_moved_is_not_new() {
+    // US Core 9.0.0: us-core-3 went from Observation to Observation.value[x].
+    let report = moves();
+    let moved = change(&report, "invariant-moved", "Observation.value").expect("moved");
+    assert_eq!(moved.severity, Severity::Info);
+    assert!(change(&report, "invariant-added", "Observation.value").is_none());
+    assert!(change(&report, "invariant-removed", "Observation").is_none());
+}
+
+#[test]
+fn a_type_slice_is_new_only_for_a_type_that_was_not_must_support() {
+    // US Core 6.1.0 smoking status marks CodeableConcept alone with type-must-support.
+    let report = moves();
+    let quantity = "Observation.value:valueQuantity";
+    assert!(change(&report, "must-support-added", quantity).is_some());
+    let concept = "Observation.value:valueCodeableConcept";
+    assert!(change(&report, "must-support-added", concept).is_none());
+}

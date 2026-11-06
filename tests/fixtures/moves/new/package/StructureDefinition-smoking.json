@@ -1,0 +1,65 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "smoking",
+ "url": "http://example.org/StructureDefinition/smoking",
+ "version": "2.0.0",
+ "name": "Smoking",
+ "status": "active",
+ "kind": "resource",
+ "abstract": false,
+ "fhirVersion": "4.0.1",
+ "type": "Observation",
+ "derivation": "constraint",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Observation",
+ "differential": {
+  "element": [
+   {
+    "id": "Observation.value[x]",
+    "path": "Observation.value[x]",
+    "min": 1,
+    "mustSupport": true,
+    "slicing": {
+     "discriminator": [
+      {
+       "type": "type",
+       "path": "$this"
+      }
+     ],
+     "rules": "open"
+    },
+    "constraint": [
+     {
+      "key": "ex-1",
+      "severity": "error",
+      "human": "Coded units are UCUM",
+      "expression": "ofType(Quantity).system.empty() or ofType(Quantity).system = 'http://unitsofmeasure.org'"
+     }
+    ]
+   },
+   {
+    "id": "Observation.value[x]:valueQuantity",
+    "path": "Observation.value[x]",
+    "sliceName": "valueQuantity",
+    "min": 0,
+    "mustSupport": true,
+    "type": [
+     {
+      "code": "Quantity"
+     }
+    ]
+   },
+   {
+    "id": "Observation.value[x]:valueCodeableConcept",
+    "path": "Observation.value[x]",
+    "sliceName": "valueCodeableConcept",
+    "min": 0,
+    "mustSupport": true,
+    "type": [
+     {
+      "code": "CodeableConcept"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "implant",
+ "url": "http://example.org/StructureDefinition/implant",
+ "version": "1.0.0",
+ "name": "Implant",
+ "status": "active",
+ "kind": "resource",
+ "abstract": false,
+ "fhirVersion": "4.0.1",
+ "type": "Device",
+ "derivation": "constraint",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Device",
+ "differential": {
+  "element": [
+   {
+    "id": "Device",
+    "path": "Device"
+   },
+   {
+    "id": "Device.type",
+    "path": "Device.type",
+    "min": 1,
+    "mustSupport": true
+   },
+   {
+    "id": "Device.lotNumber",
+    "path": "Device.lotNumber",
+    "mustSupport": true
+   }
+  ]
+ }
+}

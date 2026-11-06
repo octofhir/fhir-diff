@@ -2920,7 +2920,7 @@
           "ruleId": "must-support-removed"
         },
         {
-          "level": "note",
+          "level": "error",
           "locations": [
             {
               "logicalLocations": [
@@ -2938,14 +2938,210 @@
             }
           ],
           "message": {
-            "text": "Device: The profile is new"
+            "text": "Device: Takes over from http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device"
           },
           "properties": {
             "new": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device",
-            "old": null,
+            "old": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device",
             "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
           },
-          "ruleId": "profile-added"
+          "ruleId": "profile-replaced"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device#Device.distinctIdentifier",
+                  "kind": "member",
+                  "name": "Device.distinctIdentifier"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device.distinctIdentifier: No longer mustSupport"
+          },
+          "properties": {
+            "new": "false",
+            "old": "true",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
+          },
+          "ruleId": "must-support-removed"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device#Device.expirationDate",
+                  "kind": "member",
+                  "name": "Device.expirationDate"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device.expirationDate: No longer mustSupport"
+          },
+          "properties": {
+            "new": "false",
+            "old": "true",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
+          },
+          "ruleId": "must-support-removed"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device#Device.lotNumber",
+                  "kind": "member",
+                  "name": "Device.lotNumber"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device.lotNumber: No longer mustSupport"
+          },
+          "properties": {
+            "new": "false",
+            "old": "true",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
+          },
+          "ruleId": "must-support-removed"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device#Device.manufactureDate",
+                  "kind": "member",
+                  "name": "Device.manufactureDate"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device.manufactureDate: No longer mustSupport"
+          },
+          "properties": {
+            "new": "false",
+            "old": "true",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
+          },
+          "ruleId": "must-support-removed"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device#Device.patient",
+                  "kind": "member",
+                  "name": "Device.patient"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device.patient: min 1 → 0"
+          },
+          "properties": {
+            "new": "0",
+            "old": "1",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
+          },
+          "ruleId": "min-decreased"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device#Device.serialNumber",
+                  "kind": "member",
+                  "name": "Device.serialNumber"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device.serialNumber: No longer mustSupport"
+          },
+          "properties": {
+            "new": "false",
+            "old": "true",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
+          },
+          "ruleId": "must-support-removed"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device#Device.udiCarrier",
+                  "kind": "member",
+                  "name": "Device.udiCarrier"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package/StructureDefinition-us-core-device.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Device.udiCarrier: No longer mustSupport"
+          },
+          "properties": {
+            "new": "false",
+            "old": "true",
+            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-device"
+          },
+          "ruleId": "must-support-removed"
         },
         {
           "level": "warning",
@@ -4822,34 +5018,6 @@
             "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization"
           },
           "ruleId": "must-support-added"
-        },
-        {
-          "level": "error",
-          "locations": [
-            {
-              "logicalLocations": [
-                {
-                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device#Device",
-                  "kind": "member",
-                  "name": "Device"
-                }
-              ],
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "package/StructureDefinition-us-core-implantable-device.json"
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "Device: The profile is not in the new package"
-          },
-          "properties": {
-            "new": null,
-            "old": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device",
-            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-implantable-device"
-          },
-          "ruleId": "profile-removed"
         },
         {
           "level": "note",
@@ -6957,34 +7125,6 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment#Observation",
-                  "kind": "member",
-                  "name": "Observation"
-                }
-              ],
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "package/StructureDefinition-us-core-observation-screening-assessment.json"
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "Observation: Invariant us-core-3 was removed"
-          },
-          "properties": {
-            "new": null,
-            "old": "value.ofType(Quantity).system.empty() or value.ofType(Quantity).system = 'http://unitsofmeasure.org'",
-            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment"
-          },
-          "ruleId": "invariant-removed"
-        },
-        {
-          "level": "note",
-          "locations": [
-            {
-              "logicalLocations": [
-                {
                   "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment#Observation.category:screening-assessment",
                   "kind": "member",
                   "name": "Observation.category:screening-assessment"
@@ -7148,7 +7288,7 @@
           "ruleId": "target-added"
         },
         {
-          "level": "error",
+          "level": "note",
           "locations": [
             {
               "logicalLocations": [
@@ -7166,14 +7306,14 @@
             }
           ],
           "message": {
-            "text": "Observation.value: Invariant us-core-3: The system SHALL be UCUM for coded quantity units."
+            "text": "Observation.value: Invariant us-core-3 moved from Observation"
           },
           "properties": {
             "new": "ofType(Quantity).system.empty() or ofType(Quantity).system = 'http://unitsofmeasure.org'",
-            "old": null,
+            "old": "value.ofType(Quantity).system.empty() or value.ofType(Quantity).system = 'http://unitsofmeasure.org'",
             "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment"
           },
-          "ruleId": "invariant-added"
+          "ruleId": "invariant-moved"
         },
         {
           "level": "warning",
@@ -9528,34 +9668,6 @@
           "ruleId": "slice-added"
         },
         {
-          "level": "error",
-          "locations": [
-            {
-              "logicalLocations": [
-                {
-                  "fullyQualifiedName": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus#Observation.value:valueCodeableConcept",
-                  "kind": "member",
-                  "name": "Observation.value:valueCodeableConcept"
-                }
-              ],
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "package/StructureDefinition-us-core-smokingstatus.json"
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "Observation.value:valueCodeableConcept: New slice valueCodeableConcept is mustSupport"
-          },
-          "properties": {
-            "new": "true",
-            "old": null,
-            "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus"
-          },
-          "ruleId": "must-support-added"
-        },
-        {
           "level": "note",
           "locations": [
             {
@@ -10119,6 +10231,18 @@
             },
             {
               "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "profile-replaced",
+              "properties": {
+                "severity": "breaking"
+              },
+              "shortDescription": {
+                "text": "A profile gave way to one with another canonical URL: each is the only one of its type removed or added"
+              }
+            },
+            {
+              "defaultConfiguration": {
                 "level": "warning"
               },
               "id": "base-changed",
@@ -10361,6 +10485,18 @@
               "defaultConfiguration": {
                 "level": "note"
               },
+              "id": "invariant-moved",
+              "properties": {
+                "severity": "info"
+              },
+              "shortDescription": {
+                "text": "An invariant moved to another element and says the same from there"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
               "id": "invariant-removed",
               "properties": {
                 "severity": "info"
@@ -10466,7 +10602,7 @@
               }
             }
           ],
-          "version": "0.1.0"
+          "version": "0.1.2"
         }
       }
     }

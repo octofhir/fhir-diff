@@ -1,6 +1,6 @@
 [package]
 name = "fhir-diff"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.88"
 authors = ["OctoFHIR Team"]
@@ -34,7 +34,7 @@ cli = ["registry", "dep:clap"]
 registry = ["dep:octofhir-canonical-manager", "dep:tokio"]
 
 [dependencies]
-octofhir-fhirschema = { version = "0.3.36", default-features = false }
+octofhir-fhirschema = { version = "0.3.38", default-features = false }
 octofhir-canonical-manager = { version = "0.2.11", default-features = false, features = ["sqlite"], optional = true }
 tokio = { version = "1", features = ["rt"], optional = true }
 clap = { version = "4.6", features = ["derive"], optional = true }

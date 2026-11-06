@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 — 2026-11-06
+
+- `profile-replaced`: the only profile of a type removed and the only one added are compared as
+  a pair, so `us-core-implantable-device` → `us-core-device` shows what changed instead of a
+  removal and an addition. `ProfileDiff::replaces` holds the old URL.
+- `invariant-moved`: an invariant that moved to another element is one change. It is info when
+  the expression says the same from there, `invariant-changed` otherwise.
+- `elementdefinition-type-must-support` is read through octofhir-fhirschema 0.3.38: a new type
+  slice is `must-support-added` only for a type that was not mustSupport before.
+- US Core 6.1.0 → 9.0.0 report regenerated: 64 breaking changes.
+
 ## 0.1.1 — 2026-11-04
 
 - Dependencies are read transitively and only while a base is still missing; value set and code

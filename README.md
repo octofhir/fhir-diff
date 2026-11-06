@@ -16,8 +16,8 @@ The arguments are either `name@version`, fetched from the FHIR package registry 
 package store along with the package's dependencies, or a folder holding an unpacked package (a
 `package/` subfolder or the files directly).
 
-The first report is [US Core 6.1.0 → 9.0.0](reports/us-core-6.1.0-to-9.0.0.md). It compares 71
-profiles and extensions: 12 added, 1 removed, 47 changed, with 66 breaking changes.
+The first report is [US Core 6.1.0 → 9.0.0](reports/us-core-6.1.0-to-9.0.0.md). It compares 70
+profiles and extensions: 11 added, 1 replaced, 48 changed, with 64 breaking changes.
 
 ## How it works
 
@@ -36,13 +36,23 @@ Choice elements are compared as one element whatever form the profile uses to na
 Reference targets that move from a core type to a profile of the same type
 (`Practitioner` → `us-core-practitioner`) are reported once as `target-narrowed`.
 
+A package never says that one profile replaces another. When the only profile of a type that
+disappeared meets the only one of that type that appeared, the two are compared as a pair and
+reported as `profile-replaced`, so the changes between them show. Extensions are never paired.
+
+An invariant that left one element and arrived on another is reported once, as `invariant-moved`
+when its expression says the same from the new element, as `invariant-changed` otherwise.
+
+`mustSupport` on a choice covers the types marked with `elementdefinition-type-must-support`, or
+all of them if none is marked.
+
 ## Rules
 
 | Severity | Rules |
 |---|---|
-| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `min-increased` (including a new required slice), `max-decreased`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `fixed-added`, `fixed-changed`, `slicing-closed` |
+| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `profile-replaced`, `min-increased` (including a new required slice), `max-decreased`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `fixed-added`, `fixed-changed`, `slicing-closed` |
 | **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `modifier-changed` |
-| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-removed`, `fixed-removed`, `slicing-opened`, `slice-added` |
+| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-moved`, `invariant-removed`, `fixed-removed`, `slicing-opened`, `slice-added` |
 
 ## Options
 

@@ -527,7 +527,7 @@ checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
 
 [[package]]
 name = "fhir-diff"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "clap",
  "octofhir-canonical-manager",
@@ -1216,9 +1216,9 @@ dependencies = [
 
 [[package]]
 name = "octofhir-fhirschema"
-version = "0.3.36"
+version = "0.3.38"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c905b503381ef754d4a980f9990ebba2230e1cb8b225432f754132c82fd42d4e"
+checksum = "324c47b81ee600be00d26b18427f4626e003b676e6bfab8eb71c23026c655c6a"
 dependencies = [
  "async-recursion",
  "async-trait",
