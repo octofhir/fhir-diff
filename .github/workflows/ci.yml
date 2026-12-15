@@ -25,3 +25,15 @@ jobs:
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Test
         run: cargo test --locked
+      - name: Check folder and registry library modes
+        run: |
+          set -euo pipefail
+          cargo test --locked --no-default-features
+          cargo test --locked --no-default-features --features registry
+          cargo tree --locked --no-default-features -e normal,build --prefix none > folder-deps.txt
+          if grep -E '^(octofhir-canonical-(manager|core)|rusqlite|clap) v' folder-deps.txt; then
+            echo "::error::Package storage or CLI dependencies leaked into folder mode"
+            exit 1
+          fi
+      - name: Compare two versions from a loopback registry and repeat offline
+        run: python3 tests/registry.py target/debug/fhir-diff

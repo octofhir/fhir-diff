@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.2.0
+
+### Migrating from 0.1
+
+- Update `fhir-diff` to `0.2`. If you pass schemas into `Pool::effective` or
+  use the `FhirVersion` returned by `model::release`, update your direct
+  `octofhir-fhirschema` dependency to `0.4` in the same change. Rust treats
+  the 0.3 and 0.4 types as distinct. Check `cargo tree -d` for duplicate
+  schema versions after updating other consumers in the workspace.
+- Use `default-features = false` for folder comparisons or host-provided
+  packages. The optional `registry` feature enables SQLite and HTTP in
+  Canonical Manager 0.2.17 so missing packages can be downloaded. The CLI
+  includes this feature by default.
+- Re-run your comparison before updating a CI baseline. The CLI exit codes
+  are unchanged, but additional findings can now trigger `--fail-on`.
+
+### Changes to reports
+
+- Report tightened and relaxed limits inherited from package bases, including
+  numeric, temporal and length bounds. Quantity comparisons require matching
+  coded units. Decimal comparisons preserve JSON precision.
+- Recognize invariant severity changes even when a constraint moves.
+- Detect stricter slice ordering, open-at-end restrictions, new prohibited
+  slices under open slicing, and changes to discriminator sets.
+
+These findings describe changes to profiles. Determining which stored resources
+fail the new constraints requires validation against the new profiles.
+
 ## 0.1.2 — 2026-11-06
 
 - `profile-replaced`: the only profile of a type removed and the only one added are compared as

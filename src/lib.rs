@@ -1,7 +1,7 @@
 //! Semantic diff of FHIR packages and profiles.
 //!
 //! Each package's StructureDefinitions are converted to FHIR Schema
-//! ([octofhir-fhirschema](https://github.com/octofhir/fhirschema)) and every profile is merged
+//! ([octofhir-fhirschema](https://github.com/octofhir/fhirschema-rs)) and every profile is merged
 //! over its base chain into an effective element tree; two versions of a profile are compared
 //! on those trees and every change is classified as breaking, warning or info
 //! ([`diff::RULES`]). Packages come from a folder or from the package registry through

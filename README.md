@@ -22,7 +22,7 @@ profiles and extensions: 11 added, 1 replaced, 48 changed, with 64 breaking chan
 ## How it works
 
 1. Every StructureDefinition of both packages is converted to
-   [FHIR Schema](https://github.com/octofhir/fhirschema).
+   [FHIR Schema](https://github.com/octofhir/fhirschema-rs).
 2. Each profile is merged over its whole base chain, down to the core type, into an
    **effective element tree**. A change inherited from a base profile counts as much as one the
    profile makes itself. The diff never trusts a differential on its own.
@@ -132,11 +132,13 @@ Known gaps:
 
 ```toml
 [dependencies]
-fhir-diff = { version = "0.1", default-features = false }
+fhir-diff = { version = "0.2", default-features = false }
 ```
 
-Without default features the crate reads packages from folders or from definitions you hand it
-(`Loaded`), and needs neither a network stack nor a package store. Features:
+When upgrading from 0.1, [align the FHIRSchema types and review new CI findings](CHANGELOG.md#020).
+
+Without default features, the crate reads packages from folders or from definitions you hand it
+(`Loaded`). This configuration omits the registry client and SQLite package store.
 
 - `registry`: `load("name@version")` installs from the FHIR package registry into the local
   package store (octofhir-canonical-manager).
@@ -152,7 +154,7 @@ println!("{}", fhir_diff::report::text(&report, fhir_diff::Severity::Info));
 ## Install
 
 ```sh
-cargo install --git https://github.com/octofhir/fhir-diff
+cargo install --locked fhir-diff --version 0.2.0
 ```
 
 ## Building
