@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+use bigdecimal::BigDecimal;
 use octofhir_fhirschema::types::{FhirSchemaConstraint, FhirSchemaSliceMatch, FhirSchemaSlicing};
 use octofhir_fhirschema::{FhirSchema, FhirSchemaElement, FhirVersion, StructureDefinition};
 use serde::Serialize;
@@ -124,7 +125,7 @@ pub struct Profile {
 
 // The current schema converter omits primitive limits. Keep their source
 // element IDs (including named slices) alongside the converted schema.
-type Bounds = BTreeMap<(String, String), i64>;
+type Bounds = BTreeMap<(String, String), BigDecimal>;
 
 fn bounds_of(json: &Value) -> Bounds {
     let mut bounds = Bounds::new();
@@ -143,9 +144,14 @@ fn bounds_of(json: &Value) -> Bounds {
                 | "minValuePositiveInt"
                 | "maxValuePositiveInt"
                 | "minValueUnsignedInt"
-                | "maxValueUnsignedInt" => value.as_i64(),
-                "minValueInteger64" | "maxValueInteger64" => {
-                    value.as_str().and_then(|n| n.parse().ok())
+                | "maxValueUnsignedInt" => value.as_i64().map(BigDecimal::from),
+                "minValueInteger64" | "maxValueInteger64" => value
+                    .as_str()
+                    .and_then(|n| n.parse::<i64>().ok())
+                    .map(BigDecimal::from),
+                // Parse the original JSON token so close limits never round to the same f64.
+                "minValueDecimal" | "maxValueDecimal" => {
+                    value.as_number().and_then(|n| n.as_str().parse().ok())
                 }
                 _ => continue,
             };
@@ -271,7 +277,7 @@ impl Pool {
         }
     }
 
-    pub(crate) fn effective_bounds(&self, url: &str) -> BTreeMap<(&str, &str), i64> {
+    pub(crate) fn effective_bounds(&self, url: &str) -> BTreeMap<(&str, &str), &BigDecimal> {
         let mut result = BTreeMap::new();
         let mut seen = BTreeSet::new();
         let mut current = self.schema(url);
@@ -282,9 +288,7 @@ impl Pool {
             if let Some(bounds) = self.bounds.get(&schema.url) {
                 for ((path, key), value) in bounds {
                     // Visit the derived profile first so an explicit override wins.
-                    result
-                        .entry((path.as_str(), key.as_str()))
-                        .or_insert(*value);
+                    result.entry((path.as_str(), key.as_str())).or_insert(value);
                 }
             }
             current = schema.base.as_deref().and_then(|base| self.schema(base));

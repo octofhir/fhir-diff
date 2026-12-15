@@ -507,3 +507,48 @@ fn borrowed_bounds_apply_before_the_derived_differential() {
     assert_eq!(bound.old.as_deref(), Some("80"));
     assert_eq!(bound.new.as_deref(), Some("40"));
 }
+
+#[test]
+fn decimal_bounds_preserve_precision_and_compare_by_value() {
+    let pool = |floor: &str, ceiling: &str| {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let mut package = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+        let base = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["id"] == "base-obs")
+            .unwrap();
+        let limit = format!(
+            r#"{{
+            "id":"Observation.value[x].value",
+            "path":"Observation.value[x].value",
+            "minValueDecimal":{floor},
+            "maxValueDecimal":{ceiling}
+        }}"#
+        );
+        base.json["differential"]["element"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::from_str(&limit).unwrap());
+        Pool::new(&package)
+    };
+    let wide = pool("-0.25", "1.000000000000000002");
+    let same = pool("-2.50e-1", "1.0000000000000000020");
+    let narrow = pool("-0.2", "1.000000000000000001");
+    assert_eq!(
+        diff("a", &wide, "b", &same, &Filter::default()).worst(),
+        None
+    );
+    let report = diff("a", &wide, "b", &narrow, &Filter::default());
+    // Both the base and its derived profile inherit both changes.
+    assert_eq!(report.count(Severity::Breaking), 4, "{report:?}");
+    assert!(report.profiles.iter().all(|p| {
+        p.changes.iter().any(|c| {
+            c.rule == "bound-tightened" && c.new.as_deref() == Some("1.000000000000000001")
+        })
+    }));
+    let relaxed = diff("a", &narrow, "b", &wide, &Filter::default());
+    assert_eq!(relaxed.count(Severity::Info), 4);
+    assert_eq!(relaxed.worst(), Some(Severity::Info));
+}

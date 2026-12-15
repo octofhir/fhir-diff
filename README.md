@@ -57,9 +57,11 @@ all of them if none is marked.
 A shorter `maxLength`, a higher `minValueInteger` or a lower `maxValueInteger`
 can invalidate existing data even when cardinality stays the same.
 The diff compares explicit limits by element ID across the profile and its
-available package bases. It covers `maxLength` and integer bounds
-(`integer`, `integer64`, `positiveInt`, `unsignedInt`). Decimal, date, time and
-quantity bounds remain outside this check.
+available package bases. It covers `maxLength` and numeric bounds
+(`integer`, `integer64`, `positiveInt`, `unsignedInt`, `decimal`). Decimal bounds
+are compared by numeric value with the precision of the JSON input, so
+`1.0` and `1.00` are equivalent. Date, time and quantity bounds remain
+outside this check.
 
 A new `0..0` slice can reject data that previously matched no named slice.
 Under open or open-at-end slicing, the report marks this as `max-decreased`

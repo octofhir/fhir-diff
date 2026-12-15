@@ -59,12 +59,12 @@ pub const RULES: &[(&str, Severity, &str)] = &[
     (
         "bound-tightened",
         Severity::Breaking,
-        "A length or integer limit became stricter",
+        "A length or numeric limit became stricter",
     ),
     (
         "bound-relaxed",
         Severity::Info,
-        "A length or integer limit became less restrictive",
+        "A length or numeric limit became less restrictive",
     ),
     (
         "min-increased",
@@ -640,6 +640,39 @@ fn change(
     }
 }
 
+// With arbitrary-precision JSON, equality of two Number tokens is lexical.
+// Preserve numeric equality in nested fixed and pattern values as well.
+fn same_pattern(a: &serde_json::Value, b: &serde_json::Value) -> bool {
+    use bigdecimal::BigDecimal;
+    use serde_json::Value;
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) if x != y => {
+            matches!((x.as_str().parse::<BigDecimal>(), y.as_str().parse::<BigDecimal>()), (Ok(a), Ok(b)) if a == b)
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(a, b)| same_pattern(a, b))
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len()
+                && x.iter()
+                    .all(|(k, v)| y.get(k).is_some_and(|w| same_pattern(v, w)))
+        }
+        _ => a == b,
+    }
+}
+
+#[test]
+fn nested_pattern_numbers_compare_by_value() {
+    let parse = |s| serde_json::from_str(s).unwrap();
+    let value = parse(r#"{"values":[1.00,0.001]}"#);
+    assert!(same_pattern(&value, &parse(r#"{"values":[1.0,1e-3]}"#)));
+    assert!(!same_pattern(
+        &value,
+        &parse(r#"{"values":[1.000000000000000001,1e-3]}"#)
+    ));
+    assert!(!same_pattern(&value, &parse(r#"{"values":["1",1e-3]}"#)));
+}
+
 fn compare_bounds(old: &Pool, old_url: &str, new: &Pool, new_url: &str, changes: &mut Vec<Change>) {
     let before = old.effective_bounds(old_url);
     let after = new.effective_bounds(new_url);
@@ -1160,7 +1193,7 @@ impl Walker<'_> {
                 Some(text(o)),
                 None,
             ),
-            (Some(o), Some(n)) if o != n => self.push(
+            (Some(o), Some(n)) if !same_pattern(o, n) => self.push(
                 "fixed-changed",
                 path,
                 "Fixed/pattern value changed".into(),
