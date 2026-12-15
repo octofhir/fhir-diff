@@ -74,18 +74,23 @@ pub fn base_dependencies(package: &Package) -> impl Iterator<Item = (&str, &str)
 pub fn missing_bases<'a>(
     packages: impl IntoIterator<Item = &'a Package> + Clone,
 ) -> BTreeSet<String> {
-    let defined: BTreeSet<&str> = packages
+    let defined: BTreeSet<String> = packages
         .clone()
         .into_iter()
         .flat_map(|p| &p.definitions)
-        .filter_map(|d| d.json["url"].as_str())
+        .flat_map(|d| {
+            let url = d.json["url"].as_str();
+            let pinned = url
+                .zip(d.json["version"].as_str())
+                .map(|(u, v)| format!("{u}|{v}"));
+            url.map(str::to_owned).into_iter().chain(pinned)
+        })
         .collect();
     packages
         .into_iter()
         .flat_map(|p| &p.definitions)
         .filter_map(|d| d.json["baseDefinition"].as_str())
-        .map(|url| url.split('|').next().unwrap_or(url))
-        .filter(|url| !url.starts_with(CORE_PREFIX) && !defined.contains(url))
+        .filter(|url| !url.starts_with(CORE_PREFIX) && !defined.contains(*url))
         .map(str::to_owned)
         .collect()
 }

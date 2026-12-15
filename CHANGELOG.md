@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+- Add `semantic::Catalog` and reports for CodeSystem, ValueSet, SearchParameter and
+  CapabilityStatement. Folder and streaming ingestion work without the registry feature.
+- Resolve pinned bases by StructureDefinition version. Missing pinned versions keep the
+  dependency search open. The CLI uses independent pools, so a dependency from the proposed
+  guide cannot fill a gap in the baseline. Review notes and refresh CI baselines.
+- Compare inherited patterns, extension profiles, invariant expressions and ordered slices.
+- Use Canonical Manager 0.2.19 for registry installation and dependency discovery.
+
 ## 0.2.0
 
 ### Migrating from 0.1

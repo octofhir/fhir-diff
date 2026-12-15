@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 
-use crate::model::{Bound, Node, Pool, Profile, Strength, is_variant};
+use crate::model::{Bound, Declarations, Node, Pool, Profile, Strength, is_variant};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -197,6 +197,41 @@ pub const RULES: &[(&str, Severity, &str)] = &[
         "The fixed or pattern value was removed",
     ),
     (
+        "extension-profile-changed",
+        Severity::Breaking,
+        "An extension slice now requires a different profile",
+    ),
+    (
+        "extension-version-changed",
+        Severity::Warning,
+        "A version pin changed on an extension profile",
+    ),
+    (
+        "extension-profile-relaxed",
+        Severity::Info,
+        "Additional extension profiles are permitted",
+    ),
+    (
+        "extension-profile-removed",
+        Severity::Info,
+        "An extension profile restriction was removed",
+    ),
+    (
+        "pattern-tightened",
+        Severity::Breaking,
+        "A pattern became an exact fixed value",
+    ),
+    (
+        "pattern-relaxed",
+        Severity::Info,
+        "A fixed value became a pattern",
+    ),
+    (
+        "slice-order-changed",
+        Severity::Breaking,
+        "The mandatory sequence of named slices changed",
+    ),
+    (
         "slicing-discriminator-changed",
         Severity::Warning,
         "The criteria for assigning entries to slices changed",
@@ -344,6 +379,9 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
         .iter()
         .chain(&new_all)
         .filter(|p| filter.admits(p))
+        .filter(|p| {
+            !old.duplicate_profiles.contains(&p.url) && !new.duplicate_profiles.contains(&p.url)
+        })
         .map(|p| p.url.clone())
         .collect();
     let keep = |profiles: Vec<Profile>| -> BTreeMap<String, Profile> {
@@ -390,6 +428,8 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
                 let mut walker = Walker {
                     old,
                     new,
+                    before: old.declarations(&o.url),
+                    after: new.declarations(&n.url),
                     changes: &mut changes,
                     invariants_added: Vec::new(),
                     invariants_removed: Vec::new(),
@@ -463,12 +503,18 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
                 .iter()
                 .map(|(file, reason)| format!("{new_id}: {file}: {reason}")),
         )
-        .chain(old.missing.borrow().iter().map(|base| {
-            format!("{old_id}: base {base} is in no loaded package; compared over the core type")
-        }))
-        .chain(new.missing.borrow().iter().map(|base| {
-            format!("{new_id}: base {base} is in no loaded package; compared over the core type")
-        }))
+        .chain(
+            old.missing
+                .borrow()
+                .iter()
+                .map(|base| format!("{old_id}: {}", old.unavailable(base))),
+        )
+        .chain(
+            new.missing
+                .borrow()
+                .iter()
+                .map(|base| format!("{new_id}: {}", new.unavailable(base))),
+        )
         .chain(old.borrowed.iter().map(|base| {
             format!("{old_id}: base {base} is in no listed dependency; taken from {new_id}'s")
         }))
@@ -541,22 +587,24 @@ fn fold_moved_invariants(
 ) {
     let mut folded = BTreeSet::new();
     for site in added {
-        let Some(from) = removed
-            .iter()
-            .find(|r| r.key == site.key && !folded.contains(&r.index))
-        else {
+        // Keys can repeat on sibling slices. Arbitrary pairing would hide a
+        // newly introduced error behind an unrelated removal.
+        let mut origins = removed.iter().filter(|r| r.key == site.key);
+        let Some(from) = origins.next() else {
             continue;
         };
+        if origins.next().is_some() || added.iter().filter(|a| a.key == site.key).count() != 1 {
+            continue;
+        }
         let origin = changes[from.index].clone();
         let (old_expression, arrival) = (origin.old.unwrap_or_default(), &mut changes[site.index]);
         let new_expression = arrival.new.clone().unwrap_or_default();
-        let same = from.severity == site.severity
-            && same_after_move(
-                &origin.path,
-                &old_expression,
-                &arrival.path,
-                &new_expression,
-            );
+        let same = same_after_move(
+            &origin.path,
+            &old_expression,
+            &arrival.path,
+            &new_expression,
+        );
         let (rule, message) =
             if let Some(rule) = severity_transition(&from.severity, &site.severity) {
                 (
@@ -580,6 +628,20 @@ fn fold_moved_invariants(
                     ),
                 )
             };
+        if !same && severity_transition(&from.severity, &site.severity).is_some() {
+            let extra = change(
+                "invariant-changed",
+                &arrival.path,
+                &format!(
+                    "Invariant {} moved from {} and changed",
+                    site.key, origin.path
+                ),
+                Some(old_expression.clone()),
+                Some(new_expression),
+            );
+            changes.push(extra);
+        }
+        let arrival = &mut changes[site.index];
         arrival.rule = rule;
         arrival.severity = severity_of(rule);
         arrival.message = message;
@@ -596,31 +658,64 @@ fn fold_moved_invariants(
 /// Whether two expressions say the same from their own elements: `value.ofType(Quantity)` on
 /// `Observation` is `ofType(Quantity)` on `Observation.value`.
 fn same_after_move(from: &str, old: &str, to: &str, new: &str) -> bool {
+    let shifted = |expression: &str, path: &str, other: &str| {
+        let relative = relative_to(expression, path);
+        relative != expression && relative == other
+    };
     match (to.strip_prefix(from), from.strip_prefix(to)) {
-        (Some(tail), _) if tail.starts_with('.') => relative_to(old, &tail[1..]) == new,
-        (_, Some(tail)) if tail.starts_with('.') => relative_to(new, &tail[1..]) == old,
-        _ => old == new,
+        (Some(tail), _) if tail.starts_with('.') => shifted(old, &tail[1..], new),
+        (_, Some(tail)) if tail.starts_with('.') => shifted(new, &tail[1..], old),
+        _ => false,
     }
 }
 
-/// `expression` with the leading `element.` taken off every path that starts with it.
+/// Only shorten a path at a token boundary in the outer evaluation context.
+/// Inside a function like where() the focus may already have changed.
 fn relative_to(expression: &str, element: &str) -> String {
     let prefix = format!("{element}.");
-    let mut result = String::new();
-    let mut rest = expression;
-    while let Some(at) = rest.find(&prefix) {
-        result.push_str(&rest[..at]);
-        let inside_a_path = result
-            .chars()
-            .next_back()
-            .is_some_and(|c| c.is_alphanumeric() || c == '.' || c == '_');
-        if inside_a_path {
-            result.push_str(&prefix);
+    let mut out = String::with_capacity(expression.len());
+    let mut text = expression;
+    let mut depth = 0usize;
+    let mut quote = None;
+    while let Some(ch) = text.chars().next() {
+        if let Some(delimiter) = quote {
+            out.push(ch);
+            text = &text[ch.len_utf8()..];
+            if ch == '\\'
+                && let Some(escaped) = text.chars().next()
+            {
+                out.push(escaped);
+                text = &text[escaped.len_utf8()..];
+            } else if ch == delimiter {
+                quote = None;
+            }
+            continue;
         }
-        rest = &rest[at + prefix.len()..];
+        if text.starts_with("//") || text.starts_with("/*") {
+            // Avoid inferring equivalence across comments.
+            return expression.to_owned();
+        }
+        match ch {
+            '\'' | '`' => quote = Some(ch),
+            '(' | '[' => depth += 1,
+            ')' | ']' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        if depth == 0
+            && text.starts_with(&prefix)
+            && !out
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '%' | '$'))
+            && !out.trim_end().ends_with('.')
+        {
+            text = &text[prefix.len()..];
+        } else {
+            out.push(ch);
+            text = &text[ch.len_utf8()..];
+        }
     }
-    result.push_str(rest);
-    result
+    out
 }
 
 fn change(
@@ -719,6 +814,8 @@ fn cardinality(max: Option<u32>) -> String {
 struct Walker<'a> {
     old: &'a Pool,
     new: &'a Pool,
+    before: Declarations,
+    after: Declarations,
     changes: &'a mut Vec<Change>,
     invariants_added: Vec<InvariantSite>,
     invariants_removed: Vec<InvariantSite>,
@@ -768,6 +865,9 @@ impl Walker<'_> {
             self.flags(path, old, new);
             self.constraints(path, old, new);
             self.slicing(path, old, new);
+        }
+        if old.extension_url.is_some() || new.extension_url.is_some() {
+            self.extensions(path, old, new);
         }
         self.binding(path, old, new);
         self.pattern(path, old, new);
@@ -1044,6 +1144,49 @@ impl Walker<'_> {
         }
     }
 
+    fn extensions(&mut self, path: &str, old: &Node, new: &Node) {
+        let profiles = |declarations: &Declarations, node: &Node| {
+            declarations
+                .extensions
+                .get(path)
+                .cloned()
+                .unwrap_or_else(|| node.extension_url.iter().cloned().collect())
+        };
+        let from = profiles(&self.before, old);
+        let to = profiles(&self.after, new);
+        if from == to {
+            return;
+        }
+        let canonical = |profiles: &BTreeSet<String>| {
+            profiles
+                .iter()
+                .map(|url| url.split('|').next().unwrap_or(url).to_owned())
+                .collect::<BTreeSet<_>>()
+        };
+        let rule = if to.is_empty() {
+            "extension-profile-removed"
+        } else if canonical(&from) == canonical(&to) {
+            "extension-version-changed"
+        } else if !from.is_empty() && from.is_subset(&to) {
+            "extension-profile-relaxed"
+        } else {
+            "extension-profile-changed"
+        };
+        let before = (!from.is_empty()).then(|| join(&from));
+        let after = (!to.is_empty()).then(|| join(&to));
+        self.push(
+            rule,
+            path,
+            format!(
+                "Extension profile {} → {}",
+                before.as_deref().unwrap_or("unrestricted"),
+                after.as_deref().unwrap_or("unrestricted")
+            ),
+            before,
+            after,
+        );
+    }
+
     fn binding(&mut self, path: &str, old: &Node, new: &Node) {
         let describe = |b: &crate::model::Binding| {
             format!(
@@ -1193,7 +1336,26 @@ impl Walker<'_> {
                 Some(text(o)),
                 None,
             ),
-            (Some(o), Some(n)) if !same_pattern(o, n) => self.push(
+            (Some(o), Some(n)) if same_pattern(o, n) => {
+                if let (Some(&before), Some(&after)) =
+                    (self.before.exact.get(path), self.after.exact.get(path))
+                    && before != after
+                {
+                    let (rule, old, new) = if after {
+                        ("pattern-tightened", "pattern", "fixed")
+                    } else {
+                        ("pattern-relaxed", "fixed", "pattern")
+                    };
+                    self.push(
+                        rule,
+                        path,
+                        format!("{old} → {new} for {}", text(n)),
+                        Some(old.into()),
+                        Some(new.into()),
+                    );
+                }
+            }
+            (Some(o), Some(n)) => self.push(
                 "fixed-changed",
                 path,
                 "Fixed/pattern value changed".into(),
@@ -1233,6 +1395,33 @@ impl Walker<'_> {
 
         let ordered = |node: &Node| node.slicing.as_ref().is_some_and(|s| s.ordered);
         let (before, after) = (ordered(old), ordered(new));
+        if before
+            && after
+            && let (Some(left), Some(right)) =
+                (self.before.order.get(path), self.after.order.get(path))
+        {
+            let common = |names: &[String]| {
+                names
+                    .iter()
+                    .filter(|name| old.slices.contains_key(*name) && new.slices.contains_key(*name))
+                    .cloned()
+                    .collect::<Vec<_>>()
+            };
+            let (from, to) = (common(left), common(right));
+            if from != to && from.len() > 1 && from.len() == to.len() {
+                self.push(
+                    "slice-order-changed",
+                    path,
+                    format!(
+                        "Mandatory slice order {} → {}",
+                        from.join(", "),
+                        to.join(", ")
+                    ),
+                    Some(from.join(", ")),
+                    Some(to.join(", ")),
+                );
+            }
+        }
         if before != after {
             self.push(
                 if after {

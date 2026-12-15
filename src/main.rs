@@ -77,7 +77,7 @@ fn main() -> ExitCode {
 fn run(cli: &Cli) -> Result<ExitCode, String> {
     let old = load(&cli.old)?;
     let new = load(&cli.new)?;
-    let (old_pool, new_pool) = Pool::pair(&old, &new);
+    let (old_pool, new_pool) = (Pool::new(&old), Pool::new(&new));
     let filter = Filter {
         profiles: cli.profiles.clone(),
     };

@@ -1,13 +1,12 @@
 [package]
 name = "fhir-diff"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.98"
 authors = ["OctoFHIR Team"]
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/octofhir/fhir-diff"
-homepage = "https://github.com/octofhir/fhir-diff"
 description = "Semantic diff of FHIR packages and profiles with a breaking-change gate"
 keywords = ["fhir", "diff", "profiles", "healthcare", "ci"]
 categories = ["development-tools", "command-line-utilities"]
@@ -35,7 +34,7 @@ registry = ["dep:octofhir-canonical-manager", "dep:tokio"]
 
 [dependencies]
 octofhir-fhirschema = { version = "0.4.0", default-features = false }
-octofhir-canonical-manager = { version = "0.2.17", default-features = false, features = ["http", "sqlite"], optional = true }
+octofhir-canonical-manager = { version = "0.2.19", default-features = false, features = ["http", "sqlite"], optional = true }
 tokio = { version = "1", features = ["rt"], optional = true }
 clap = { version = "4.6", features = ["derive"], optional = true }
 serde = { version = "1", features = ["derive"] }

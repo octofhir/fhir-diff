@@ -16,8 +16,7 @@ The arguments are either `name@version`, fetched from the FHIR package registry 
 package store along with the package's dependencies, or a folder holding an unpacked package (a
 `package/` subfolder or the files directly).
 
-The first report is [US Core 6.1.0 → 9.0.0](reports/us-core-6.1.0-to-9.0.0.md). It compares 70
-profiles and extensions: 11 added, 1 replaced, 48 changed, with 64 breaking changes.
+An archived comparison is [US Core 6.1.0 → 9.0.0](reports/us-core-6.1.0-to-9.0.0.md). This earlier report predates the 0.2 rules. Regenerate your baseline before applying a CI gate.
 
 ## How it works
 
@@ -50,9 +49,9 @@ all of them if none is marked.
 
 | Severity | Rules |
 |---|---|
-| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `profile-replaced`, `min-increased` (including a new required slice), `max-decreased`, `bound-tightened`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `invariant-promoted` (warning → error), `fixed-added`, `fixed-changed`, `slicing-closed`, `slicing-ordered`, `slicing-open-at-end` (unmatched entries must come last) |
-| **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `slicing-discriminator-changed`, `modifier-changed` |
-| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `bound-relaxed`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-moved`, `invariant-removed`, `invariant-demoted` (error → warning), `fixed-removed`, `slicing-opened`, `slicing-unordered`, `slice-added` |
+| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `profile-replaced`, `min-increased` (including a new required slice), `max-decreased`, `bound-tightened`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `invariant-promoted` (warning → error), `fixed-added`, `fixed-changed`, `pattern-tightened`, `extension-profile-changed`, `slice-order-changed`, `slicing-closed`, `slicing-ordered`, `slicing-open-at-end` (unmatched entries must come last) |
+| **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `slicing-discriminator-changed`, `modifier-changed`, `extension-version-changed` |
+| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `bound-relaxed`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-moved`, `invariant-removed`, `invariant-demoted` (error → warning), `fixed-removed`, `slicing-opened`, `slicing-unordered`, `slice-added`, `pattern-relaxed`, `extension-profile-removed`, `extension-profile-relaxed` |
 
 A shorter `maxLength`, a higher `minValueInteger` or a lower `maxValueInteger`
 can invalidate existing data even when cardinality stays the same.
@@ -120,13 +119,13 @@ Known gaps:
 
 - Bases are looked for in the package's dependencies, transitively, while one is still missing;
   value set and code system packages (`hl7.terminology.*`, VSAC, PHIN VADS) are never read. When
-  no dependency defines a base, it is taken from the other package's dependencies when it has
-  one with the same canonical URL, and the profile is compared over the core type otherwise. The
-  report says which under *Notes*.
+  a base is unavailable or ambiguous, review the report notes before acting on the comparison.
+  Each CLI input has an independent pool. Library callers can explicitly opt in to borrowing
+  missing bases with `Pool::pair` for exploratory comparisons.
 - mustSupport set on a choice through a type slice (`value[x]:valueCodeableConcept`) shows on
   the slice, not on the choice.
-- Value set content is not compared. A different value set under a required binding is a
-  warning, not an expansion diff.
+- Profile comparisons flag changes to required bindings. Compare the root packages separately
+  with `semantic::diff` to inspect the underlying definitions. No expansion service is called.
 
 ## Library
 
@@ -146,15 +145,43 @@ Without default features, the crate reads packages from folders or from definiti
 
 ```rust
 let (old, new) = (fhir_diff::load("./old")?, fhir_diff::load("./new")?);
-let (old_pool, new_pool) = fhir_diff::Pool::pair(&old, &new);
+let (old_pool, new_pool) = (fhir_diff::Pool::new(&old), fhir_diff::Pool::new(&new));
 let report = fhir_diff::diff("old", &old_pool, "new", &new_pool, &Default::default());
 println!("{}", fhir_diff::report::text(&report, fhir_diff::Severity::Info));
 ```
 
+## Terminology and integration contracts
+
+```rust
+use fhir_diff::semantic::{diff, read_folder};
+use std::path::Path;
+let before = read_folder(Path::new("./old"))?;
+let after = read_folder(Path::new("./new"))?;
+let contracts = diff("old", &before, "new", &after);
+println!("{}", serde_json::to_string_pretty(&contracts)?);
+```
+
+Use one `semantic::Catalog` per root package. For a database or archive, call
+`catalog.ingest(&resource)` with each JSON definition. Duplicate canonicals within one
+resource type and package are errors. Check notes for missing URLs or incomplete context.
+
+- **CodeSystem** compares nested concepts, hierarchy, display, status and content policies.
+  Check removed complete-system codes against stored codings and mapping tables.
+- **ValueSet** compares explicit inclusion and exclusion sets. Review imports, filters and
+  whole-system changes with a pinned terminology provider. Generated expansions are ignored.
+- **SearchParameter** compares codes, types, bases, targets, expressions and search options.
+  Replay queries that use changed parameters before switching endpoints.
+- **CapabilityStatement** compares client and server REST contracts separately. Review lost
+  interactions, searches and operations with the integration owner.
+
+These are potential compatibility risks. To assess actual data locally, run
+[OctoFHIR impact](https://github.com/octofhir/fhir-toolbox/tree/main/cli) with the two pinned
+guides and a representative dataset. Resolve missing profiles before interpreting the totals.
+
 ## Install
 
 ```sh
-cargo install --locked fhir-diff --version 0.2.0
+cargo install --locked fhir-diff --version 0.2.1
 ```
 
 ## Building

@@ -11,6 +11,7 @@ pub mod diff;
 pub mod model;
 pub mod package;
 pub mod report;
+pub mod semantic;
 
 pub use diff::{Change, Filter, ProfileDiff, Report, Severity, Status, diff};
 pub use model::{Node, Pool, Profile};

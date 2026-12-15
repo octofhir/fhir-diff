@@ -747,3 +747,22 @@ fn quantity_bounds_compare_exact_coded_units_only() {
     assert_eq!(compare(&only_min, &display_only).worst(), None);
     assert_eq!(compare(&unset, &display_only).worst(), None);
 }
+
+#[test]
+fn unresolved_version_keeps_the_dependency_search_open() {
+    use fhir_diff::{Definition, Package, package::missing_bases};
+    let base = "https://example.test/base";
+    let mut p = Package::default();
+    for json in [
+        serde_json::json!({"url":base,"version":"2"}),
+        serde_json::json!({"baseDefinition":format!("{base}|1")}),
+    ] {
+        p.definitions.push(Definition {
+            file: "source.json".into(),
+            json,
+        });
+    }
+    assert!(missing_bases([&p]).contains(&format!("{base}|1")));
+    p.definitions[0].json["version"] = serde_json::json!("1");
+    assert!(missing_bases([&p]).is_empty());
+}

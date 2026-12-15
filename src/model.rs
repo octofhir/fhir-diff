@@ -10,7 +10,7 @@ use octofhir_fhirschema::{FhirSchema, FhirSchemaElement, FhirVersion, StructureD
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::package::{Definition, Loaded};
+use crate::package::{Definition, Loaded, Package};
 
 /// Strength of a terminology binding, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -342,11 +342,91 @@ fn bounds_of(json: &Value) -> Bounds {
     bounds
 }
 
+/// Extra declaration details that the public tree does not represent.
+#[derive(Clone, Default)]
+pub(crate) struct Declarations {
+    pub exact: BTreeMap<String, bool>,
+    pub extensions: BTreeMap<String, BTreeSet<String>>,
+    pub order: BTreeMap<String, Vec<String>>,
+}
+
+impl Declarations {
+    fn read(json: &Value) -> Self {
+        let mut result = Self::default();
+        let elements = json["differential"]["element"]
+            .as_array()
+            .or_else(|| json["snapshot"]["element"].as_array());
+        for element in elements.into_iter().flatten() {
+            let Some(id) = element["id"].as_str().or_else(|| element["path"].as_str()) else {
+                continue;
+            };
+            let mut path = id.replace("[x]", "");
+            if let Some(name) = element["sliceName"].as_str()
+                && !path.ends_with(&format!(":{name}"))
+            {
+                path.push(':');
+                path.push_str(name);
+            }
+            // Conversion stores only the first Extension profile. The full set
+            // is a disjunction, so profile order has no significance.
+            let profiles: BTreeSet<_> = element["type"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|ty| ty["code"] == "Extension")
+                .filter_map(|ty| ty["profile"].as_array())
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect();
+            if !profiles.is_empty() {
+                result.extensions.insert(path.clone(), profiles);
+            }
+            if let Some(name) = element["sliceName"].as_str() {
+                let parent = path.rsplit_once(':').map_or(path.as_str(), |(p, _)| p);
+                result
+                    .order
+                    .entry(parent.to_owned())
+                    .or_default()
+                    .push(name.to_owned());
+            }
+            for (key, value) in element.as_object().into_iter().flatten() {
+                if (value.is_object() || value.is_array())
+                    && (key.starts_with("fixed") || key.starts_with("pattern"))
+                {
+                    result.exact.insert(path.clone(), key.starts_with("fixed"));
+                }
+            }
+        }
+        result
+    }
+}
+
+#[derive(Clone)]
+struct Entry {
+    schema: FhirSchema,
+    package: String,
+    package_version: String,
+    bounds: Bounds,
+    declarations: Declarations,
+}
+
+fn identity(schema: &FhirSchema) -> String {
+    match &schema.version {
+        Some(version) => format!("{}|{version}", schema.url),
+        None => schema.url.clone(),
+    }
+}
+
 /// Every schema a package's profiles may be based on: the package's own, its dependencies'
 /// and the core release's.
 pub struct Pool {
-    by_url: HashMap<String, FhirSchema>,
-    bounds: HashMap<String, Bounds>,
+    entries: HashMap<String, Entry>,
+    versions: HashMap<String, BTreeSet<String>>,
+    ambiguous: BTreeSet<String>,
+    package_pins: BTreeMap<String, String>,
+    pub(crate) duplicate_profiles: BTreeSet<String>,
+    core_version: String,
     core: &'static HashMap<String, FhirSchema>,
     /// The package's own constraint definitions, in file order.
     own: Vec<(String, FhirSchema, Definition)>,
@@ -378,8 +458,17 @@ impl Pool {
     pub fn new(loaded: &Loaded) -> Self {
         let core = octofhir_fhirschema::get_schemas(release(&loaded.package.fhir_versions));
         let mut pool = Self {
-            by_url: HashMap::new(),
-            bounds: HashMap::new(),
+            entries: HashMap::new(),
+            versions: HashMap::new(),
+            ambiguous: BTreeSet::new(),
+            package_pins: loaded.package.dependencies.clone(),
+            duplicate_profiles: BTreeSet::new(),
+            core_version: loaded
+                .package
+                .fhir_versions
+                .first()
+                .cloned()
+                .unwrap_or_else(|| "4.0.1".into()),
             core,
             own: Vec::new(),
             skipped: Vec::new(),
@@ -387,29 +476,94 @@ impl Pool {
             borrowed: BTreeSet::new(),
         };
         for package in &loaded.dependencies {
-            for definition in &package.definitions {
-                if let Ok(schema) = convert(&definition.json) {
-                    pool.bounds
-                        .insert(schema.url.clone(), bounds_of(&definition.json));
-                    pool.by_url.insert(schema.url.clone(), schema);
-                }
+            if pool.conflicts(&package.name, &package.version) {
+                pool.skipped.push((
+                    package.id(),
+                    format!(
+                        "dependency version does not match the manifest pin {}",
+                        pool.package_pins[&package.name]
+                    ),
+                ));
+                continue;
             }
+            pool.register(package, false);
         }
-        for definition in &loaded.package.definitions {
-            match convert(&definition.json) {
-                Ok(schema) => {
-                    pool.bounds
-                        .insert(schema.url.clone(), bounds_of(&definition.json));
-                    pool.by_url.insert(schema.url.clone(), schema.clone());
-                    if definition.json["derivation"] == "constraint" {
-                        pool.own
-                            .push((schema.url.clone(), schema, definition.clone()));
-                    }
-                }
-                Err(error) => pool.skipped.push((definition.file.clone(), error)),
-            }
+        pool.register(&loaded.package, true);
+        pool.own
+            .retain(|(url, _, _)| !pool.duplicate_profiles.contains(url));
+        for url in &pool.duplicate_profiles {
+            pool.skipped.push((
+                url.clone(),
+                "ambiguous profile canonical in root package".into(),
+            ));
         }
+        pool.skipped.sort();
         pool
+    }
+
+    fn conflicts(&self, name: &str, version: &str) -> bool {
+        self.package_pins.get(name).is_some_and(|pin| {
+            let release = pin.split(['-', '+']).next().unwrap_or_default();
+            release.split('.').count() == 3
+                && release.split('.').all(|p| p.parse::<u32>().is_ok())
+                && pin != version
+        })
+    }
+
+    fn register(&mut self, package: &Package, own: bool) {
+        let mut urls = BTreeSet::new();
+        for definition in &package.definitions {
+            let schema = match convert(&definition.json) {
+                Ok(schema) => schema,
+                Err(error) => {
+                    self.skipped.push((definition.file.clone(), error));
+                    continue;
+                }
+            };
+            if own && definition.json["derivation"] == "constraint" {
+                if !urls.insert(schema.url.clone()) {
+                    self.duplicate_profiles.insert(schema.url.clone());
+                }
+                self.own
+                    .push((schema.url.clone(), schema.clone(), definition.clone()));
+            }
+            let key = identity(&schema);
+            self.versions
+                .entry(schema.url.clone())
+                .or_default()
+                .insert(key.clone());
+            if self.entries.contains_key(&key) {
+                self.ambiguous.insert(key);
+                continue;
+            }
+            self.entries.insert(
+                key,
+                Entry {
+                    schema,
+                    package: package.name.clone(),
+                    package_version: package.version.clone(),
+                    bounds: bounds_of(&definition.json),
+                    declarations: Declarations::read(&definition.json),
+                },
+            );
+        }
+    }
+
+    /// Resolve the resource version independently of the package version.
+    fn entry(&self, canonical: &str) -> Option<&Entry> {
+        let key = if canonical.contains('|') {
+            canonical
+        } else {
+            let keys = self.versions.get(canonical)?;
+            if keys.len() != 1 {
+                return None;
+            }
+            keys.first()?
+        };
+        if self.ambiguous.contains(key) {
+            return None;
+        }
+        self.entries.get(key)
     }
 
     /// The pools of two packages compared with each other, each lent the bases it lacks by the
@@ -421,67 +575,125 @@ impl Pool {
         (old_pool, new_pool)
     }
 
-    /// Take the bases this package's profiles need but its manifest does not provide from
-    /// `other`, the package compared with. US Core 6.1.0 bases a profile on SDC without listing
-    /// SDC; comparing that profile over the core type would report SDC's own constraints as
-    /// changes. A base with the same canonical URL from the other side's dependencies isolates
-    /// the package's own changes.
+    /// Borrow a unique compatible base only when this pool has no local candidates.
     pub fn borrow_bases(&mut self, other: &Pool) {
-        let mut pending: Vec<String> = self
+        let mut pending: Vec<_> = self
             .own
             .iter()
             .filter_map(|(_, schema, _)| schema.base.clone())
             .collect();
         let mut seen = BTreeSet::new();
         while let Some(base) = pending.pop() {
-            let plain = base.split('|').next().unwrap_or(&base).to_owned();
-            if !seen.insert(plain.clone()) {
+            if !seen.insert(base.clone()) {
                 continue;
             }
-            let schema = match self.schema(&plain) {
-                Some(schema) => schema.clone(),
-                None => match other.by_url.get(&plain) {
-                    Some(schema) => {
-                        self.by_url.insert(plain.clone(), schema.clone());
-                        if let Some(bounds) = other.bounds.get(&plain) {
-                            self.bounds.insert(plain.clone(), bounds.clone());
-                        }
-                        self.borrowed.insert(plain);
-                        schema.clone()
-                    }
-                    None => continue,
-                },
+            if let Some(schema) = self.schema(&base) {
+                pending.extend(schema.base.clone());
+                continue;
+            }
+            let url = base.split('|').next().unwrap_or(&base);
+            let already_borrowed = self
+                .borrowed
+                .iter()
+                .any(|b| b.split('|').next() == Some(url));
+            if (self.versions.contains_key(url) && !already_borrowed)
+                || self.core_version != other.core_version
+            {
+                continue;
+            }
+            let Some(entry) = other.entry(&base) else {
+                continue;
             };
-            pending.extend(schema.base);
+            if self.conflicts(&entry.package, &entry.package_version) {
+                continue;
+            }
+            let key = identity(&entry.schema);
+            pending.extend(entry.schema.base.clone());
+            // Import the candidate identities as well: borrowing a single pinned
+            // entry must not make an ambiguous unpinned URL look unique.
+            self.versions
+                .insert(url.to_owned(), other.versions[url].clone());
+            self.entries.insert(key, entry.clone());
+            self.borrowed.insert(base);
         }
+    }
+
+    fn ancestry(&self, url: &str) -> Vec<&Entry> {
+        let mut current = self.entry(url);
+        let mut seen = BTreeSet::new();
+        let mut chain = Vec::new();
+        while let Some(entry) = current {
+            if !seen.insert(identity(&entry.schema)) {
+                break;
+            }
+            chain.push(entry);
+            current = entry
+                .schema
+                .base
+                .as_deref()
+                .and_then(|base| self.entry(base));
+        }
+        chain
     }
 
     pub(crate) fn effective_bounds(&self, url: &str) -> BTreeMap<(&str, &str), &Bound> {
         let mut result = BTreeMap::new();
-        let mut seen = BTreeSet::new();
-        let mut current = self.schema(url);
-        while let Some(schema) = current {
-            if !seen.insert(&schema.url) {
-                break;
+        for entry in self.ancestry(url) {
+            for ((path, key), value) in &entry.bounds {
+                result.entry((path.as_str(), key.as_str())).or_insert(value);
             }
-            if let Some(bounds) = self.bounds.get(&schema.url) {
-                for ((path, key), value) in bounds {
-                    // Visit the derived profile first so an explicit override wins.
-                    result.entry((path.as_str(), key.as_str())).or_insert(value);
+        }
+        result
+    }
+
+    pub(crate) fn declarations(&self, url: &str) -> Declarations {
+        let mut result = Declarations::default();
+        for entry in self.ancestry(url).into_iter().rev() {
+            result.exact.extend(entry.declarations.exact.clone());
+            result
+                .extensions
+                .extend(entry.declarations.extensions.clone());
+            for (path, names) in &entry.declarations.order {
+                let order = result.order.entry(path.clone()).or_default();
+                if order.iter().all(|name| names.contains(name)) {
+                    order.clone_from(names);
+                } else {
+                    for name in names {
+                        if !order.contains(name) {
+                            order.push(name.clone());
+                        }
+                    }
                 }
             }
-            current = schema.base.as_deref().and_then(|base| self.schema(base));
         }
         result
     }
 
     fn schema(&self, url: &str) -> Option<&FhirSchema> {
+        let (plain, version) = url
+            .split_once('|')
+            .map_or((url, None), |(u, v)| (u, Some(v)));
+        if self.versions.contains_key(plain) {
+            return self.entry(url).map(|entry| &entry.schema);
+        }
+        let core = self.core.get(plain.strip_prefix(CORE_PREFIX)?)?;
+        version
+            .is_none_or(|pin| pin == core.version.as_deref().unwrap_or(&self.core_version))
+            .then_some(core)
+    }
+
+    pub(crate) fn unavailable(&self, url: &str) -> String {
         let plain = url.split('|').next().unwrap_or(url);
-        self.by_url.get(plain).or_else(|| {
-            plain
-                .strip_prefix(CORE_PREFIX)
-                .and_then(|name| self.core.get(name))
-        })
+        let reason = match self.versions.get(plain) {
+            Some(versions) if self.ambiguous.contains(url) || !url.contains('|') => format!(
+                "is ambiguous ({})",
+                versions.iter().cloned().collect::<Vec<_>>().join(", ")
+            ),
+            Some(_) => "does not match any loaded version".to_owned(),
+            None if url.contains('|') => "has no matching version".to_owned(),
+            None => "is in no loaded package".to_owned(),
+        };
+        format!("base {url} {reason}; compared over the core type")
     }
 
     /// The package's profiles and extension definitions with their effective trees.
@@ -505,11 +717,7 @@ impl Pool {
     /// The type a profile constrains (`Patient` for US Core Patient), or the type itself for a
     /// core URL.
     pub fn type_of(&self, url: &str) -> Option<String> {
-        let plain = url.split('|').next().unwrap_or(url);
-        match self.by_url.get(plain) {
-            Some(schema) => Some(schema.type_name.clone()),
-            None => plain.strip_prefix(CORE_PREFIX).map(str::to_owned),
-        }
+        self.schema(url).map(|schema| schema.type_name.clone())
     }
 
     /// The core definition of element `child` of type `type_name`: what a child that only one
@@ -524,23 +732,24 @@ impl Pool {
     /// `schema` merged over its base chain, as one tree rooted at the constrained type.
     pub fn effective(&self, schema: &FhirSchema) -> Node {
         let mut chain = vec![level(schema)];
-        let mut seen = BTreeSet::from([schema.url.clone()]);
+        let mut seen = BTreeSet::from([identity(schema)]);
         let mut current = schema.base.clone();
         while let Some(base) = current {
-            if !seen.insert(base.clone()) {
-                break;
-            }
             let Some(base_schema) = self.schema(&base) else {
                 // A base from a package the manifest does not list: carry on from the core
                 // type, so the comparison still sees the core definitions.
+                self.missing.borrow_mut().insert(base.clone());
                 if let Some(core) = self.core.get(&schema.type_name)
-                    && seen.insert(core.url.clone())
+                    && seen.insert(identity(core))
+                    && !base.starts_with(CORE_PREFIX)
                 {
-                    self.missing.borrow_mut().insert(base.clone());
                     chain.push(level(core));
                 }
                 break;
             };
+            if !seen.insert(identity(base_schema)) {
+                break;
+            }
             chain.push(level(base_schema));
             current = base_schema.base.clone();
         }
@@ -558,19 +767,60 @@ impl Pool {
 }
 
 fn convert(json: &Value) -> Result<FhirSchema, String> {
+    let mut input = json.clone();
+    // The converter reads the root from the snapshot first. The snapshot may
+    // repeat constraints from an older release of a dependency. Rebuild those
+    // from the selected base and give explicit differential changes precedence.
+    if json["derivation"] == "constraint"
+        && let Some(snapshot) = input
+            .get_mut("snapshot")
+            .and_then(|s| s.get_mut("element"))
+            .and_then(Value::as_array_mut)
+        && let Some(root) = snapshot.iter_mut().find(|e| e["path"] == json["type"])
+    {
+        let mut rules = root
+            .get_mut("constraint")
+            .and_then(Value::as_array_mut)
+            .map(std::mem::take)
+            .unwrap_or_default();
+        rules.retain(|c| {
+            c["source"]
+                .as_str()
+                .is_none_or(|source| source.split('|').next() == json["url"].as_str())
+        });
+        if let Some(declared) = json["differential"]["element"]
+            .as_array()
+            .and_then(|elements| elements.iter().find(|e| e["path"] == json["type"]))
+            .and_then(|e| e["constraint"].as_array())
+        {
+            rules.extend_from_slice(declared);
+        }
+        root["constraint"] = Value::Array(rules);
+    }
     let definition: StructureDefinition =
-        serde_json::from_value(json.clone()).map_err(|e| e.to_string())?;
+        serde_json::from_value(input).map_err(|e| e.to_string())?;
     octofhir_fhirschema::translate(definition, None).map_err(|e| e.to_string())
 }
 
 /// A schema's top level as an element, so every level merges the same way.
 fn level(schema: &FhirSchema) -> FhirSchemaElement {
+    let mut constraint = schema.constraint.clone();
+    // Mirror the FHIRSchema compiler's correction of the R5 Base snapshot.
+    // ele-1 originates on Element, a sibling of Resource under Base.
+    if schema.url == "http://hl7.org/fhir/StructureDefinition/Base"
+        && let Some(rules) = &mut constraint
+        && rules
+            .get("ele-1")
+            .is_some_and(|c| c.expression == "hasValue() or (children().count() > id.count())")
+    {
+        rules.remove("ele-1");
+    }
     FhirSchemaElement {
         type_name: Some(schema.type_name.clone()),
         elements: schema.elements.clone(),
         required: schema.required.clone(),
         excluded: schema.excluded.clone(),
-        constraint: schema.constraint.clone(),
+        constraint,
         extensions: schema.extensions.clone(),
         ..Default::default()
     }
@@ -601,6 +851,26 @@ fn merge(base: &FhirSchemaElement, overlay: &FhirSchemaElement) -> FhirSchemaEle
         is_modifier,
         short
     );
+    if overlay.pattern.is_some() {
+        result.pattern_exact = overlay.pattern_exact;
+    }
+    if let Some(extensions) = overlay.extensions.as_ref().and_then(Value::as_object) {
+        let mut combined = result
+            .extensions
+            .take()
+            .and_then(|v| v.as_object().cloned())
+            .unwrap_or_default();
+        for (name, extension) in extensions {
+            if let Some(previous) = combined.get_mut(name).and_then(Value::as_object_mut)
+                && let Some(fields) = extension.as_object()
+            {
+                previous.extend(fields.clone());
+            } else {
+                combined.insert(name.clone(), extension.clone());
+            }
+        }
+        result.extensions = Some(Value::Object(combined));
+    }
     if let Some(constraints) = &overlay.constraint {
         let merged = result.constraint.get_or_insert_with(HashMap::new);
         for (key, constraint) in constraints {
@@ -873,6 +1143,9 @@ fn slice_node(
         None => base,
     };
     let mut slice_node = node(core, &schema, None, "");
+    if slice_node.extension_url.is_none() {
+        slice_node.extension_url = extension.and_then(|e| e["url"].as_str()).map(str::to_owned);
+    }
     let number = |value: Option<&Value>| match value {
         Some(Value::Number(n)) => n.as_u64().map(|n| n as u32),
         Some(Value::String(s)) => s.parse().ok(),
