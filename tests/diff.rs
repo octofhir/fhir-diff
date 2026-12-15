@@ -310,7 +310,7 @@ fn invariant_severity_changes_affect_the_gate_even_after_a_move() {
     assert_eq!(promoted.severity, Severity::Breaking);
 }
 
-fn component_pool(ordered: bool, rules: &str, exclude: bool) -> Pool {
+fn component_package(ordered: bool, rules: &str, exclude: bool) -> fhir_diff::Loaded {
     let root = env!("CARGO_MANIFEST_DIR");
 
     let mut package = load(&format!("{root}/tests/fixtures/moves/new")).unwrap();
@@ -336,7 +336,57 @@ fn component_pool(ordered: bool, rules: &str, exclude: bool) -> Pool {
                 serde_json::json!({"id":"Observation.component:banned.code.text","path":"Observation.component.code.text","fixedString":"banned"})
             ]);
     }
-    Pool::new(&package)
+    package
+}
+
+fn component_pool(ordered: bool, rules: &str, exclude: bool) -> Pool {
+    Pool::new(&component_package(ordered, rules, exclude))
+}
+
+#[test]
+fn discriminator_changes_are_reported_but_permutations_are_equivalent() {
+    use serde_json::json;
+
+    let pool = |discriminators: serde_json::Value| {
+        let mut package = component_package(false, "open", false);
+        let smoking = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["id"] == "smoking")
+            .unwrap();
+        let elements = &mut smoking.json["differential"]["element"];
+        elements[0]["slicing"]["discriminator"] = discriminators;
+        elements.as_array_mut().unwrap().insert(3,json!({
+            "id":"Observation.component:first.dataAbsentReason","path":"Observation.component.dataAbsentReason","max":"0"
+        }));
+        elements.as_array_mut().unwrap().push(json!({
+            "id":"Observation.component:second.dataAbsentReason","path":"Observation.component.dataAbsentReason","min":1
+        }));
+        Pool::new(&package)
+    };
+    let code = json!({"type":"value","path":"code.text"});
+    let absent = json!({"type":"exists","path":"dataAbsentReason"});
+    let before = pool(json!([code]));
+    let after = pool(json!([code, absent]));
+    let reordered = pool(json!([absent, code]));
+    let report = diff("a", &before, "b", &after, &Filter::default());
+    let delta = change(
+        &report,
+        "slicing-discriminator-changed",
+        "Observation.component",
+    )
+    .expect("new discriminator");
+    assert_eq!(delta.severity, Severity::Warning);
+    assert_eq!(delta.old.as_deref(), Some("value:code.text"));
+    assert_eq!(
+        delta.new.as_deref(),
+        Some("exists:dataAbsentReason, value:code.text")
+    );
+    assert_eq!(
+        diff("a", &after, "b", &reordered, &Filter::default()).worst(),
+        None
+    );
 }
 
 #[test]

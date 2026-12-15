@@ -51,13 +51,17 @@ all of them if none is marked.
 | Severity | Rules |
 |---|---|
 | **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `profile-replaced`, `min-increased` (including a new required slice), `max-decreased`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `invariant-promoted` (warning → error), `fixed-added`, `fixed-changed`, `slicing-closed`, `slicing-ordered`, `slicing-open-at-end` (unmatched entries must come last) |
-| **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `modifier-changed` |
+| **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `slicing-discriminator-changed`, `modifier-changed` |
 | **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-moved`, `invariant-removed`, `invariant-demoted` (error → warning), `fixed-removed`, `slicing-opened`, `slicing-unordered`, `slice-added` |
 
 A new `0..0` slice can reject data that previously matched no named slice.
 Under open or open-at-end slicing, the report marks this as `max-decreased`
 and flags removal of the prohibition as `max-increased`. Closed slicing
 already excludes unmatched entries.
+
+Changing the type or path of a discriminator can assign existing entries to
+different slices. The report warns when the set of discriminators changes.
+Reordering the same discriminators produces no warning.
 
 ## Options
 

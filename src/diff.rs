@@ -187,6 +187,11 @@ pub const RULES: &[(&str, Severity, &str)] = &[
         "The fixed or pattern value was removed",
     ),
     (
+        "slicing-discriminator-changed",
+        Severity::Warning,
+        "The criteria for assigning entries to slices changed",
+    ),
+    (
         "slicing-closed",
         Severity::Breaking,
         "Slicing became closed",
@@ -1117,6 +1122,32 @@ impl Walker<'_> {
     }
 
     fn slicing(&mut self, path: &str, old: &Node, new: &Node) {
+        // Compound discriminators are a conjunction, regardless of their order.
+        if let (Some(before), Some(after)) = (&old.slicing, &new.slicing)
+            && before.discriminators != after.discriminators
+        {
+            let from = before
+                .discriminators
+                .iter()
+                .cloned()
+                .collect::<BTreeSet<_>>();
+            let to = after
+                .discriminators
+                .iter()
+                .cloned()
+                .collect::<BTreeSet<_>>();
+            if from != to {
+                let (from, to) = (join(&from), join(&to));
+                self.push(
+                    "slicing-discriminator-changed",
+                    path,
+                    format!("Slice discriminators {from} → {to}"),
+                    Some(from),
+                    Some(to),
+                );
+            }
+        }
+
         let ordered = |node: &Node| node.slicing.as_ref().is_some_and(|s| s.ordered);
         let (before, after) = (ordered(old), ordered(new));
         if before != after {
