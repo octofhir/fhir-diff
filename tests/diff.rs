@@ -626,3 +626,56 @@ fn time_bounds_preserve_fractional_seconds() {
         );
     }
 }
+
+#[test]
+fn timestamp_bounds_compare_instants_across_offsets() {
+    let pool = |floor: &str, ceiling: &str| {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let mut package = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+        let base = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["id"] == "base-obs")
+            .unwrap();
+        base.json["differential"]["element"].as_array_mut().unwrap().extend([
+            serde_json::json!({"id":"Observation.effective[x]", "path":"Observation.effective[x]",
+                "type":[{"code":"dateTime"}],"minValueDateTime":floor}),
+            serde_json::json!({"id":"Observation.issued","path":"Observation.issued","maxValueInstant":ceiling})
+        ]);
+        Pool::new(&package)
+    };
+    let compare = |a: &Pool, b: &Pool| diff("a", a, "b", b, &Filter::default());
+    let wide = pool("2023-12-31T23:00:00Z", "2024-03-01T00:00:00.00000000001Z");
+    let same = pool(
+        "2024-01-01T04:30:00.000+05:30",
+        "2024-02-29T10:00:00.000000000010-14:00",
+    );
+    assert_eq!(compare(&wide, &same).worst(), None);
+    let narrow = pool("2023-12-31T22:01:00-01:00", "2024-03-01T00:00:00Z");
+    let report = compare(&same, &narrow);
+    assert_eq!(report.count(Severity::Breaking), 4);
+    assert_eq!(
+        change(&report, "bound-tightened", "Observation.effective[x]")
+            .unwrap()
+            .new
+            .as_deref(),
+        Some("2023-12-31T22:01:00-01:00")
+    );
+    assert_eq!(compare(&narrow, &same).count(Severity::Info), 4);
+    for (date, instant) in [
+        ("2023", "2024-03-01"),
+        ("2023-02-29T01:00:00Z", "2024-03-01T01:00:00+14:01"),
+        ("2023-12-31T22:00:00", "2024-03-01T24:00:00Z"),
+    ] {
+        assert_eq!(compare(&wide, &pool(date, instant)).worst(), None);
+    }
+    assert_eq!(
+        compare(
+            &pool("2022", "2024-03-01T00:00:00Z"),
+            &pool("2023-05", "2024-03-01T00:00:00Z")
+        )
+        .count(Severity::Breaking),
+        2
+    );
+}

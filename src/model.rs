@@ -131,7 +131,11 @@ type Bounds = BTreeMap<(String, String), Bound>;
 pub(crate) enum Bound {
     Numeric(BigDecimal),
     Date(String),
-    Time(String),
+    Clock {
+        source: String,
+        minute: i64,
+        seconds: String,
+    },
     // Keep malformed limits distinct from a removed limit.
     Invalid,
 }
@@ -140,7 +144,7 @@ impl Bound {
     pub(crate) fn text(&self) -> String {
         match self {
             Self::Numeric(n) => n.to_string(),
-            Self::Date(s) | Self::Time(s) => s.clone(),
+            Self::Date(s) | Self::Clock { source: s, .. } => s.clone(),
             Self::Invalid => unreachable!("invalid bounds are never compared"),
         }
     }
@@ -156,14 +160,19 @@ impl Bound {
                 }
                 Some(a.cmp(b))
             }
-            (Self::Time(a), Self::Time(b)) => {
-                // Compare HH:MM:SS first, then fractional seconds without rounding.
-                fn key(s: &str) -> (&str, &str) {
-                    let (clock, fraction) = s.split_once('.').unwrap_or((s, ""));
-                    (clock, fraction.trim_end_matches('0'))
-                }
-                Some(key(a).cmp(&key(b)))
-            }
+            (
+                Self::Clock {
+                    minute: a,
+                    seconds: sa,
+                    ..
+                },
+                Self::Clock {
+                    minute: b,
+                    seconds: sb,
+                    ..
+                },
+            ) => Some((a, sa).cmp(&(b, sb))),
+            // A partial date has no time zone to compare with a timestamp.
             _ => None,
         }
     }
@@ -176,40 +185,80 @@ fn part(text: &str, width: usize) -> Option<u16> {
     text.parse().ok()
 }
 
-fn date_bound(s: &str) -> Option<Bound> {
+// Return the validated date's day number, or no day for a year/month.
+fn calendar_day(s: &str) -> Option<Option<i64>> {
     let mut parts = s.split('-');
     let year = part(parts.next()?, 4).filter(|&y| y > 0)?;
-    if let Some(month) = parts.next() {
-        let days = match part(month, 2)? {
-            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-            4 | 6 | 9 | 11 => 30,
-            2 if year.is_multiple_of(400)
-                || (year.is_multiple_of(4) && !year.is_multiple_of(100)) =>
-            {
-                29
-            }
-            2 => 28,
-            _ => return None,
-        };
-        if let Some(day) = parts.next() {
-            part(day, 2).filter(|d| (1..=days).contains(d))?;
-        }
+    let Some(month) = parts.next() else {
+        return Some(None);
+    };
+    let month = usize::from(part(month, 2).filter(|m| (1..=12).contains(m))?) - 1;
+    let Some(day) = parts.next() else {
+        return Some(None);
+    };
+    let mut lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if year.is_multiple_of(400) || (year.is_multiple_of(4) && !year.is_multiple_of(100)) {
+        lengths[1] = 29;
     }
-    parts.next().is_none().then(|| Bound::Date(s.to_owned()))
-}
-
-fn time_bound(s: &str) -> Option<Bound> {
-    let mut parts = s.split(':');
-    part(parts.next()?, 2).filter(|&h| h < 24)?;
-    part(parts.next()?, 2).filter(|&m| m < 60)?;
-    let mut seconds = parts.next()?.split('.');
-    part(seconds.next()?, 2).filter(|&s| s <= 60)?;
-    if let Some(fraction) = seconds.next()
-        && (fraction.is_empty() || !fraction.bytes().all(|b| b.is_ascii_digit()))
-    {
+    let day = part(day, 2).filter(|d| (1..=lengths[month]).contains(d))?;
+    if parts.next().is_some() {
         return None;
     }
-    (parts.next().is_none() && seconds.next().is_none()).then(|| Bound::Time(s.to_owned()))
+    let y = i64::from(year) - 1;
+    let prior_years = y * 365 + y / 4 - y / 100 + y / 400;
+    Some(Some(
+        prior_years + i64::from(lengths[..month].iter().sum::<u16>() + day),
+    ))
+}
+
+fn date_bound(s: &str) -> Option<Bound> {
+    calendar_day(s)?;
+    Some(Bound::Date(s.to_owned()))
+}
+
+fn clock_bound(source: &str, clock: &str, start_minute: i64) -> Option<Bound> {
+    let mut parts = clock.split(':');
+    let hour = part(parts.next()?, 2).filter(|&h| h < 24)?;
+    let minute = part(parts.next()?, 2).filter(|&m| m < 60)?;
+    let seconds = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    let (whole, fraction) = match seconds.split_once('.') {
+        Some((whole, fraction))
+            if !fraction.is_empty() && fraction.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            (whole, fraction.trim_end_matches('0'))
+        }
+        Some(_) => return None,
+        None => (seconds, ""),
+    };
+    part(whole, 2).filter(|&s| s <= 60)?;
+    // Two fixed digits plus fractional digits sort exactly, including leap seconds.
+    Some(Bound::Clock {
+        source: source.to_owned(),
+        minute: start_minute + i64::from(hour * 60 + minute),
+        seconds: format!("{whole}{fraction}"),
+    })
+}
+
+fn timestamp_bound(s: &str) -> Option<Bound> {
+    let (date, time) = s.split_once('T')?;
+    let day = calendar_day(date)??;
+    let (clock, offset) = if let Some(clock) = time.strip_suffix('Z') {
+        (clock, 0)
+    } else {
+        let (clock, zone) = time.split_at(time.find(['+', '-'])?);
+        let (hours, minutes) = zone[1..].split_once(':')?;
+        let hours = part(hours, 2)?;
+        let minutes = part(minutes, 2)?;
+        if hours > 14 || minutes >= 60 || (hours == 14 && minutes != 0) {
+            return None;
+        }
+        let sign = if zone.starts_with('-') { -1 } else { 1 };
+        (clock, sign * i64::from(hours * 60 + minutes))
+    };
+    clock_bound(s, clock, day * 1440 - offset)
 }
 
 fn bounds_of(json: &Value) -> Bounds {
@@ -224,7 +273,17 @@ fn bounds_of(json: &Value) -> Bounds {
         for (key, value) in element.as_object().into_iter().flatten() {
             let limit = match key.as_str() {
                 "minValueDate" | "maxValueDate" => value.as_str().and_then(date_bound),
-                "minValueTime" | "maxValueTime" => value.as_str().and_then(time_bound),
+                "minValueTime" | "maxValueTime" => {
+                    value.as_str().and_then(|s| clock_bound(s, s, 0))
+                }
+                "minValueInstant" | "maxValueInstant" => value.as_str().and_then(timestamp_bound),
+                "minValueDateTime" | "maxValueDateTime" => value.as_str().and_then(|s| {
+                    if s.contains('T') {
+                        timestamp_bound(s)
+                    } else {
+                        date_bound(s)
+                    }
+                }),
                 "maxLength"
                 | "minValueInteger"
                 | "maxValueInteger"
