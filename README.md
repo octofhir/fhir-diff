@@ -54,6 +54,11 @@ all of them if none is marked.
 | **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `modifier-changed` |
 | **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-moved`, `invariant-removed`, `invariant-demoted` (error → warning), `fixed-removed`, `slicing-opened`, `slicing-unordered`, `slice-added` |
 
+A new `0..0` slice can reject data that previously matched no named slice.
+Under open or open-at-end slicing, the report marks this as `max-decreased`
+and flags removal of the prohibition as `max-increased`. Closed slicing
+already excludes unmatched entries.
+
 ## Options
 
 | Option | |

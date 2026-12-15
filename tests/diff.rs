@@ -310,28 +310,38 @@ fn invariant_severity_changes_affect_the_gate_even_after_a_move() {
     assert_eq!(promoted.severity, Severity::Breaking);
 }
 
+fn component_pool(ordered: bool, rules: &str, exclude: bool) -> Pool {
+    let root = env!("CARGO_MANIFEST_DIR");
+
+    let mut package = load(&format!("{root}/tests/fixtures/moves/new")).unwrap();
+    let profile = package
+        .package
+        .definitions
+        .iter_mut()
+        .find(|d| d.json["id"] == "smoking")
+        .unwrap();
+    profile.json["differential"]["element"] = serde_json::json!([
+        {"id":"Observation.component", "path":"Observation.component",
+         "slicing":{"discriminator":[{"type":"value","path":"code.text"}],
+                    "ordered":ordered, "rules":rules}},
+        {"id":"Observation.component:first","path":"Observation.component","sliceName":"first"},
+        {"id":"Observation.component:first.code.text","path":"Observation.component.code.text","fixedString":"one"},
+        {"id":"Observation.component:second","path":"Observation.component","sliceName":"second"},
+        {"id":"Observation.component:second.code.text","path":"Observation.component.code.text","fixedString":"two"}
+    ]);
+    let elements = &mut profile.json["differential"]["element"];
+    if exclude {
+        elements.as_array_mut().unwrap().extend([
+                serde_json::json!({"id":"Observation.component:banned","path":"Observation.component","sliceName":"banned","min":0,"max":"0"}),
+                serde_json::json!({"id":"Observation.component:banned.code.text","path":"Observation.component.code.text","fixedString":"banned"})
+            ]);
+    }
+    Pool::new(&package)
+}
+
 #[test]
 fn slice_order_and_the_position_of_unmatched_entries_are_independent() {
-    let root = env!("CARGO_MANIFEST_DIR");
-    let pool = |ordered: bool, rules: &str| {
-        let mut package = load(&format!("{root}/tests/fixtures/moves/new")).unwrap();
-        let profile = package
-            .package
-            .definitions
-            .iter_mut()
-            .find(|d| d.json["id"] == "smoking")
-            .unwrap();
-        profile.json["differential"]["element"] = serde_json::json!([
-            {"id":"Observation.component", "path":"Observation.component",
-             "slicing":{"discriminator":[{"type":"value","path":"code.text"}],
-                        "ordered":ordered, "rules":rules}},
-            {"id":"Observation.component:first","path":"Observation.component","sliceName":"first"},
-            {"id":"Observation.component:first.code.text","path":"Observation.component.code.text","fixedString":"one"},
-            {"id":"Observation.component:second","path":"Observation.component","sliceName":"second"},
-            {"id":"Observation.component:second.code.text","path":"Observation.component.code.text","fixedString":"two"}
-        ]);
-        Pool::new(&package)
-    };
+    let pool = |ordered, rules| component_pool(ordered, rules, false);
     let open = pool(false, "open");
     let ordered = pool(true, "open");
     let tail = pool(true, "openAtEnd");
@@ -348,4 +358,35 @@ fn slice_order_and_the_position_of_unmatched_entries_are_independent() {
         let c = change(&reverse_report, reverse, "Observation.component").expect(reverse);
         assert_eq!(c.severity, Severity::Info);
     }
+}
+
+#[test]
+fn excluding_an_otherwise_allowed_slice_is_breaking() {
+    let pool = |exclude, rules| component_pool(false, rules, exclude);
+    let path = "Observation.component:banned";
+    let open = pool(false, "open");
+    let restricted = pool(true, "open");
+    let report = diff("a", &open, "b", &restricted, &Filter::default());
+    assert_eq!(
+        change(&report, "max-decreased", path)
+            .expect("exclusion")
+            .severity,
+        Severity::Breaking
+    );
+    assert!(change(&report, "slice-added", path).is_none());
+    let relaxed = diff("b", &restricted, "a", &open, &Filter::default());
+    assert_eq!(
+        change(&relaxed, "max-increased", path)
+            .expect("relaxation")
+            .severity,
+        Severity::Info
+    );
+    let closed = diff(
+        "a",
+        &pool(false, "closed"),
+        "b",
+        &pool(true, "closed"),
+        &Filter::default(),
+    );
+    assert!(change(&closed, "max-decreased", path).is_none());
 }

@@ -716,11 +716,38 @@ impl Walker<'_> {
         if variant {
             return;
         }
+        // A new 0..0 slice excludes values previously admitted as unmatched.
+        // Closed slicing and an excluded parent already forbid those values.
+        let admits_unmatched = |node: &Node| {
+            node.max != Some(0) && node.slicing.as_ref().is_none_or(|s| s.rules != "closed")
+        };
         let slices: BTreeSet<&String> = old.slices.keys().chain(new.slices.keys()).collect();
         for slice in slices {
             let slice_path = format!("{path}:{slice}");
             match (old.slices.get(slice), new.slices.get(slice)) {
                 (Some(o), Some(n)) => self.node(&slice_path, type_name, o, n),
+                (None, Some(n)) if n.max == Some(0) => {
+                    if admits_unmatched(old) {
+                        self.push(
+                            "max-decreased",
+                            &slice_path,
+                            format!("Slice {slice} is now prohibited"),
+                            None,
+                            Some("0".into()),
+                        );
+                    }
+                }
+                (Some(o), None) if o.max == Some(0) => {
+                    if admits_unmatched(new) {
+                        self.push(
+                            "max-increased",
+                            &slice_path,
+                            format!("Slice {slice} is no longer prohibited"),
+                            Some("0".into()),
+                            None,
+                        );
+                    }
+                }
                 (Some(_), None) => self.push(
                     "slice-removed",
                     &slice_path,
