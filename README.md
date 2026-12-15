@@ -57,10 +57,12 @@ all of them if none is marked.
 A shorter `maxLength`, a higher `minValueInteger` or a lower `maxValueInteger`
 can invalidate existing data even when cardinality stays the same.
 The diff compares explicit limits by element ID across the profile and its
-available package bases. It covers `maxLength` and numeric bounds
+available package bases. It covers `maxLength`, `date`, `time` and numeric bounds
 (`integer`, `integer64`, `positiveInt`, `unsignedInt`, `decimal`). Decimal bounds
 are compared by numeric value with the precision of the JSON input, so
-`1.0` and `1.00` are equivalent. Date, time and quantity bounds remain
+`1.0` and `1.00` are equivalent. Time comparisons retain fractional seconds.
+Overlapping partial dates such as `2024` and `2024-05` have no definite order,
+so the diff skips that comparison. DateTime, instant and quantity bounds remain
 outside this check.
 
 A new `0..0` slice can reject data that previously matched no named slice.

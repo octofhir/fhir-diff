@@ -552,3 +552,77 @@ fn decimal_bounds_preserve_precision_and_compare_by_value() {
     assert_eq!(relaxed.count(Severity::Info), 4);
     assert_eq!(relaxed.worst(), Some(Severity::Info));
 }
+
+#[test]
+fn date_bounds_compare_only_at_unambiguous_precision() {
+    let pool = |floor: Option<&str>, ceiling: &str| {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let mut package = load(&format!("{root}/tests/fixtures/old")).unwrap();
+        let patient = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["name"] == "ExamplePatient")
+            .unwrap();
+        let mut element = serde_json::json!({
+            "id":"Patient.birthDate", "path":"Patient.birthDate", "maxValueDate":ceiling
+        });
+        if let Some(floor) = floor {
+            element["minValueDate"] = floor.into();
+        }
+        patient.json["differential"]["element"] = serde_json::json!([element]);
+        Pool::new(&package)
+    };
+    let compare = |a: &Pool, b: &Pool| diff("a", a, "b", b, &Filter::default());
+    let wide = pool(Some("1900"), "2024-03");
+    let narrow = pool(Some("1901-01"), "2024-02-29");
+    let report = compare(&wide, &narrow);
+    assert_eq!(report.count(Severity::Breaking), 2);
+    let changes = change(&report, "bound-tightened", "Patient.birthDate").unwrap();
+    assert_eq!(changes.new.as_deref(), Some("2024-02-29"));
+    assert_eq!(compare(&narrow, &wide).count(Severity::Info), 2);
+    assert_eq!(
+        compare(&pool(None, "2024-03"), &wide).worst(),
+        Some(Severity::Breaking)
+    );
+    assert_eq!(
+        compare(&wide, &pool(Some("1900-01"), "2024-03-20")).worst(),
+        None
+    );
+    assert_eq!(
+        compare(&wide, &pool(Some("1900-02-29"), "2024-13")).worst(),
+        None
+    );
+}
+
+#[test]
+fn time_bounds_preserve_fractional_seconds() {
+    let pool = |ceiling: &str| {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let mut package = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+        let base = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["id"] == "base-obs")
+            .unwrap();
+        base.json["differential"]["element"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!({
+                "id":"Observation.value[x]:valueTime", "path":"Observation.value[x]",
+                "sliceName":"valueTime","type":[{"code":"time"}],"maxValueTime":ceiling
+            }));
+        Pool::new(&package)
+    };
+    let wide = pool("12:00:00.10000000001");
+    let narrow = pool("12:00:00.1");
+    let report = diff("a", &wide, "b", &narrow, &Filter::default());
+    assert_eq!(report.count(Severity::Breaking), 2);
+    for time in ["12:00:00.100", "24:00:00", "12:00:00Z", "12:00"] {
+        assert_eq!(
+            diff("a", &narrow, "b", &pool(time), &Filter::default()).worst(),
+            None
+        );
+    }
+}

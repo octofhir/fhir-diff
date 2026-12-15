@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 
-use crate::model::{Node, Pool, Profile, Strength, is_variant};
+use crate::model::{Bound, Node, Pool, Profile, Strength, is_variant};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -59,12 +59,12 @@ pub const RULES: &[(&str, Severity, &str)] = &[
     (
         "bound-tightened",
         Severity::Breaking,
-        "A length or numeric limit became stricter",
+        "A length, numeric, date or time limit became stricter",
     ),
     (
         "bound-relaxed",
         Severity::Info,
-        "A length or numeric limit became less restrictive",
+        "A length, numeric, date or time limit became less restrictive",
     ),
     (
         "min-increased",
@@ -682,18 +682,18 @@ fn compare_bounds(old: &Pool, old_url: &str, new: &Pool, new_url: &str, changes:
         .copied()
         .collect::<BTreeSet<_>>()
     {
-        let from = before.get(&key);
-        let to = after.get(&key);
-        if from == to {
-            continue;
-        }
+        let from = before.get(&key).copied();
+        let to = after.get(&key).copied();
         let tighter = match (from, to) {
-            (Some(a), Some(b)) if field.starts_with("min") => b > a,
-            (Some(a), Some(b)) => b < a,
+            (Some(Bound::Invalid), _) | (_, Some(Bound::Invalid)) => continue,
+            (Some(a), Some(b)) => match b.compare(a) {
+                None | Some(std::cmp::Ordering::Equal) => continue,
+                Some(order) => order.is_gt() == field.starts_with("min"),
+            },
             _ => to.is_some(),
         };
-        let from = from.map(ToString::to_string);
-        let to = to.map(ToString::to_string);
+        let from = from.map(Bound::text);
+        let to = to.map(Bound::text);
         changes.push(change(
             if tighter {
                 "bound-tightened"

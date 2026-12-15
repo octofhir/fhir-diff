@@ -125,7 +125,92 @@ pub struct Profile {
 
 // The current schema converter omits primitive limits. Keep their source
 // element IDs (including named slices) alongside the converted schema.
-type Bounds = BTreeMap<(String, String), BigDecimal>;
+type Bounds = BTreeMap<(String, String), Bound>;
+
+#[derive(Clone)]
+pub(crate) enum Bound {
+    Numeric(BigDecimal),
+    Date(String),
+    Time(String),
+    // Keep malformed limits distinct from a removed limit.
+    Invalid,
+}
+
+impl Bound {
+    pub(crate) fn text(&self) -> String {
+        match self {
+            Self::Numeric(n) => n.to_string(),
+            Self::Date(s) | Self::Time(s) => s.clone(),
+            Self::Invalid => unreachable!("invalid bounds are never compared"),
+        }
+    }
+
+    pub(crate) fn compare(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        match (self, other) {
+            (Self::Numeric(a), Self::Numeric(b)) => Some(a.cmp(b)),
+            (Self::Date(a), Self::Date(b)) => {
+                // A date can be just a year or month. Overlapping precision
+                // gives no definite tightening or relaxation.
+                if a.len() != b.len() && (a.starts_with(b) || b.starts_with(a)) {
+                    return None;
+                }
+                Some(a.cmp(b))
+            }
+            (Self::Time(a), Self::Time(b)) => {
+                // Compare HH:MM:SS first, then fractional seconds without rounding.
+                fn key(s: &str) -> (&str, &str) {
+                    let (clock, fraction) = s.split_once('.').unwrap_or((s, ""));
+                    (clock, fraction.trim_end_matches('0'))
+                }
+                Some(key(a).cmp(&key(b)))
+            }
+            _ => None,
+        }
+    }
+}
+
+fn part(text: &str, width: usize) -> Option<u16> {
+    if text.len() != width || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    text.parse().ok()
+}
+
+fn date_bound(s: &str) -> Option<Bound> {
+    let mut parts = s.split('-');
+    let year = part(parts.next()?, 4).filter(|&y| y > 0)?;
+    if let Some(month) = parts.next() {
+        let days = match part(month, 2)? {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 if year.is_multiple_of(400)
+                || (year.is_multiple_of(4) && !year.is_multiple_of(100)) =>
+            {
+                29
+            }
+            2 => 28,
+            _ => return None,
+        };
+        if let Some(day) = parts.next() {
+            part(day, 2).filter(|d| (1..=days).contains(d))?;
+        }
+    }
+    parts.next().is_none().then(|| Bound::Date(s.to_owned()))
+}
+
+fn time_bound(s: &str) -> Option<Bound> {
+    let mut parts = s.split(':');
+    part(parts.next()?, 2).filter(|&h| h < 24)?;
+    part(parts.next()?, 2).filter(|&m| m < 60)?;
+    let mut seconds = parts.next()?.split('.');
+    part(seconds.next()?, 2).filter(|&s| s <= 60)?;
+    if let Some(fraction) = seconds.next()
+        && (fraction.is_empty() || !fraction.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return None;
+    }
+    (parts.next().is_none() && seconds.next().is_none()).then(|| Bound::Time(s.to_owned()))
+}
 
 fn bounds_of(json: &Value) -> Bounds {
     let mut bounds = Bounds::new();
@@ -138,26 +223,31 @@ fn bounds_of(json: &Value) -> Bounds {
         };
         for (key, value) in element.as_object().into_iter().flatten() {
             let limit = match key.as_str() {
+                "minValueDate" | "maxValueDate" => value.as_str().and_then(date_bound),
+                "minValueTime" | "maxValueTime" => value.as_str().and_then(time_bound),
                 "maxLength"
                 | "minValueInteger"
                 | "maxValueInteger"
                 | "minValuePositiveInt"
                 | "maxValuePositiveInt"
                 | "minValueUnsignedInt"
-                | "maxValueUnsignedInt" => value.as_i64().map(BigDecimal::from),
+                | "maxValueUnsignedInt" => value.as_i64().map(BigDecimal::from).map(Bound::Numeric),
                 "minValueInteger64" | "maxValueInteger64" => value
                     .as_str()
                     .and_then(|n| n.parse::<i64>().ok())
-                    .map(BigDecimal::from),
+                    .map(BigDecimal::from)
+                    .map(Bound::Numeric),
                 // Parse the original JSON token so close limits never round to the same f64.
-                "minValueDecimal" | "maxValueDecimal" => {
-                    value.as_number().and_then(|n| n.as_str().parse().ok())
-                }
+                "minValueDecimal" | "maxValueDecimal" => value
+                    .as_number()
+                    .and_then(|n| n.as_str().parse().ok())
+                    .map(Bound::Numeric),
                 _ => continue,
             };
-            if let Some(limit) = limit {
-                bounds.insert((path.to_owned(), key.clone()), limit);
-            }
+            bounds.insert(
+                (path.to_owned(), key.clone()),
+                limit.unwrap_or(Bound::Invalid),
+            );
         }
     }
     bounds
@@ -277,7 +367,7 @@ impl Pool {
         }
     }
 
-    pub(crate) fn effective_bounds(&self, url: &str) -> BTreeMap<(&str, &str), &BigDecimal> {
+    pub(crate) fn effective_bounds(&self, url: &str) -> BTreeMap<(&str, &str), &Bound> {
         let mut result = BTreeMap::new();
         let mut seen = BTreeSet::new();
         let mut current = self.schema(url);
