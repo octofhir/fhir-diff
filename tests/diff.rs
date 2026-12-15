@@ -284,3 +284,28 @@ fn a_type_slice_is_new_only_for_a_type_that_was_not_must_support() {
     let concept = "Observation.value:valueCodeableConcept";
     assert!(change(&report, "must-support-added", concept).is_none());
 }
+
+#[test]
+fn invariant_severity_changes_affect_the_gate_even_after_a_move() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut package = load(&format!("{root}/tests/fixtures/moves/old")).unwrap();
+    let strict = Pool::new(&package);
+    let smoking = package
+        .package
+        .definitions
+        .iter_mut()
+        .find(|d| d.json["id"] == "smoking")
+        .unwrap();
+    smoking.json["differential"]["element"][0]["constraint"][0]["severity"] =
+        serde_json::json!("warning");
+    let advisory = Pool::new(&package);
+    let filter = Filter::default();
+    let raised = diff("old", &advisory, "new", &strict, &filter);
+    assert_eq!(raised.worst(), Some(Severity::Breaking));
+    let lowered = diff("old", &strict, "new", &advisory, &filter);
+    assert_eq!(lowered.worst(), Some(Severity::Info));
+    let moved = Pool::new(&load(&format!("{root}/tests/fixtures/moves/new")).unwrap());
+    let report = diff("old", &advisory, "new", &moved, &filter);
+    let promoted = change(&report, "invariant-promoted", "Observation.value").unwrap();
+    assert_eq!(promoted.severity, Severity::Breaking);
+}

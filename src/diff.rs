@@ -3,8 +3,8 @@
 //!
 //! **Breaking**: an instance valid against the old profile may be invalid against the new one,
 //! or an implementer gains an obligation — a profile removed or replaced, `min` up, `max` down,
-//! a type or reference target removed, a new mustSupport, a stronger binding, a new error
-//! invariant, a new or changed fixed/pattern value, slicing closed, a required slice added.
+//! a type or reference target removed, a new mustSupport, a stronger binding, a new or promoted
+//! error invariant, a new or changed fixed/pattern value, slicing closed, a required slice added.
 //! **Warning**: may break, depending on content the diff does not see — a different value set
 //! under a required or extensible binding, a changed invariant expression, a different base, a
 //! changed modifier flag, a new warning invariant.
@@ -145,6 +145,16 @@ pub const RULES: &[(&str, Severity, &str)] = &[
         "invariant-warning-added",
         Severity::Warning,
         "A warning invariant was added",
+    ),
+    (
+        "invariant-promoted",
+        Severity::Breaking,
+        "An advisory invariant became an error",
+    ),
+    (
+        "invariant-demoted",
+        Severity::Info,
+        "An error invariant became advisory",
     ),
     (
         "invariant-changed",
@@ -479,6 +489,14 @@ struct InvariantSite {
     index: usize,
 }
 
+fn severity_transition(old: &str, new: &str) -> Option<&'static str> {
+    match (old == "error", new == "error") {
+        (false, true) => Some("invariant-promoted"),
+        (true, false) => Some("invariant-demoted"),
+        _ => None,
+    }
+}
+
 /// An invariant that left one element and arrived on another is one change, not a removal and
 /// an addition.
 fn fold_moved_invariants(
@@ -504,20 +522,29 @@ fn fold_moved_invariants(
                 &arrival.path,
                 &new_expression,
             );
-        let (rule, message) = if same {
-            (
-                "invariant-moved",
-                format!("Invariant {} moved from {}", site.key, origin.path),
-            )
-        } else {
-            (
-                "invariant-changed",
-                format!(
-                    "Invariant {} moved from {} and changed",
-                    site.key, origin.path
-                ),
-            )
-        };
+        let (rule, message) =
+            if let Some(rule) = severity_transition(&from.severity, &site.severity) {
+                (
+                    rule,
+                    format!(
+                        "Invariant {} moved from {} ({} → {})",
+                        site.key, origin.path, from.severity, site.severity
+                    ),
+                )
+            } else if same {
+                (
+                    "invariant-moved",
+                    format!("Invariant {} moved from {}", site.key, origin.path),
+                )
+            } else {
+                (
+                    "invariant-changed",
+                    format!(
+                        "Invariant {} moved from {} and changed",
+                        site.key, origin.path
+                    ),
+                )
+            };
         arrival.rule = rule;
         arrival.severity = severity_of(rule);
         arrival.message = message;
@@ -970,16 +997,31 @@ impl Walker<'_> {
                         Some(constraint.expression.clone()),
                     );
                 }
-                Some(previous) if previous.expression != constraint.expression => {
-                    self.push(
-                        "invariant-changed",
-                        path,
-                        format!("Invariant {key} changed"),
-                        Some(previous.expression.clone()),
-                        Some(constraint.expression.clone()),
-                    );
+                Some(previous) => {
+                    if let Some(rule) =
+                        severity_transition(&previous.severity, &constraint.severity)
+                    {
+                        self.push(
+                            rule,
+                            path,
+                            format!(
+                                "Invariant {key} ({} → {})",
+                                previous.severity, constraint.severity
+                            ),
+                            Some(previous.severity.clone()),
+                            Some(constraint.severity.clone()),
+                        );
+                    }
+                    if previous.expression != constraint.expression {
+                        self.push(
+                            "invariant-changed",
+                            path,
+                            format!("Invariant {key} changed"),
+                            Some(previous.expression.clone()),
+                            Some(constraint.expression.clone()),
+                        );
+                    }
                 }
-                Some(_) => {}
             }
         }
         for (key, constraint) in &old.constraints {
