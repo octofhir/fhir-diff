@@ -191,7 +191,26 @@ pub const RULES: &[(&str, Severity, &str)] = &[
         Severity::Breaking,
         "Slicing became closed",
     ),
-    ("slicing-opened", Severity::Info, "Slicing became open"),
+    (
+        "slicing-opened",
+        Severity::Info,
+        "Slicing rules were relaxed",
+    ),
+    (
+        "slicing-open-at-end",
+        Severity::Breaking,
+        "Unmatched entries must follow all named slices",
+    ),
+    (
+        "slicing-ordered",
+        Severity::Breaking,
+        "The declared slice order became mandatory",
+    ),
+    (
+        "slicing-unordered",
+        Severity::Info,
+        "The declared slice order became optional",
+    ),
     ("slice-added", Severity::Info, "An optional slice was added"),
     ("slice-removed", Severity::Warning, "A slice was removed"),
     (
@@ -1071,24 +1090,44 @@ impl Walker<'_> {
     }
 
     fn slicing(&mut self, path: &str, old: &Node, new: &Node) {
-        let rules = |node: &Node| node.slicing.as_ref().map(|s| s.rules.clone());
-        match (rules(old).as_deref(), rules(new).as_deref()) {
-            (Some("closed"), Some(r)) if r != "closed" => self.push(
-                "slicing-opened",
+        let ordered = |node: &Node| node.slicing.as_ref().is_some_and(|s| s.ordered);
+        let (before, after) = (ordered(old), ordered(new));
+        if before != after {
+            self.push(
+                if after {
+                    "slicing-ordered"
+                } else {
+                    "slicing-unordered"
+                },
                 path,
-                format!("Slicing closed → {r}"),
-                Some("closed".into()),
-                Some(r.to_owned()),
-            ),
-            (o, Some("closed")) if o != Some("closed") => self.push(
-                "slicing-closed",
-                path,
-                format!("Slicing {} → closed", o.unwrap_or("none")),
-                o.map(str::to_owned),
-                Some("closed".into()),
-            ),
-            _ => {}
+                format!("Slice order required: {before} → {after}"),
+                Some(before.to_string()),
+                Some(after.to_string()),
+            );
         }
+
+        // Slice order governs named slices. The rules independently restrict
+        // where unmatched entries can appear, or forbid them altogether.
+        let from = old.slicing.as_ref().map(|s| s.rules.as_str());
+        let to = new.slicing.as_ref().map(|s| s.rules.as_str());
+        let rule = match (from, to) {
+            (Some("closed"), Some("open" | "openAtEnd") | None)
+            | (Some("openAtEnd"), Some("open") | None) => "slicing-opened",
+            (Some("open") | None, Some("openAtEnd")) => "slicing-open-at-end",
+            (o, Some("closed")) if o != Some("closed") => "slicing-closed",
+            _ => return,
+        };
+        self.push(
+            rule,
+            path,
+            format!(
+                "Slicing {} → {}",
+                from.unwrap_or("none"),
+                to.unwrap_or("none")
+            ),
+            from.map(str::to_owned),
+            to.map(str::to_owned),
+        );
     }
 }
 

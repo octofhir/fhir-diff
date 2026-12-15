@@ -309,3 +309,43 @@ fn invariant_severity_changes_affect_the_gate_even_after_a_move() {
     let promoted = change(&report, "invariant-promoted", "Observation.value").unwrap();
     assert_eq!(promoted.severity, Severity::Breaking);
 }
+
+#[test]
+fn slice_order_and_the_position_of_unmatched_entries_are_independent() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let pool = |ordered: bool, rules: &str| {
+        let mut package = load(&format!("{root}/tests/fixtures/moves/new")).unwrap();
+        let profile = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["id"] == "smoking")
+            .unwrap();
+        profile.json["differential"]["element"] = serde_json::json!([
+            {"id":"Observation.component", "path":"Observation.component",
+             "slicing":{"discriminator":[{"type":"value","path":"code.text"}],
+                        "ordered":ordered, "rules":rules}},
+            {"id":"Observation.component:first","path":"Observation.component","sliceName":"first"},
+            {"id":"Observation.component:first.code.text","path":"Observation.component.code.text","fixedString":"one"},
+            {"id":"Observation.component:second","path":"Observation.component","sliceName":"second"},
+            {"id":"Observation.component:second.code.text","path":"Observation.component.code.text","fixedString":"two"}
+        ]);
+        Pool::new(&package)
+    };
+    let open = pool(false, "open");
+    let ordered = pool(true, "open");
+    let tail = pool(true, "openAtEnd");
+    let closed = pool(true, "closed");
+    for (a, b, rule, reverse) in [
+        (&open, &ordered, "slicing-ordered", "slicing-unordered"),
+        (&ordered, &tail, "slicing-open-at-end", "slicing-opened"),
+        (&tail, &closed, "slicing-closed", "slicing-opened"),
+    ] {
+        let report = diff("a", a, "b", b, &Filter::default());
+        let c = change(&report, rule, "Observation.component").expect(rule);
+        assert_eq!(c.severity, Severity::Breaking);
+        let reverse_report = diff("b", b, "a", a, &Filter::default());
+        let c = change(&reverse_report, reverse, "Observation.component").expect(reverse);
+        assert_eq!(c.severity, Severity::Info);
+    }
+}
