@@ -679,3 +679,71 @@ fn timestamp_bounds_compare_instants_across_offsets() {
         2
     );
 }
+
+#[test]
+fn quantity_bounds_compare_exact_coded_units_only() {
+    use serde_json::{Value, json};
+    let quantity = |value: &str| {
+        json!({
+            "value": serde_json::from_str::<Value>(value).unwrap(),
+            "system":"http://unitsofmeasure.org", "code":"mg", "unit":"milligrams"
+        })
+    };
+    let pool = |floor: Option<Value>, ceiling: Option<Value>| {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let mut package = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+        let base = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["id"] == "base-obs")
+            .unwrap();
+        let mut element = json!({"id":"Observation.value[x]","path":"Observation.value[x]",
+            "min":1,"type":[{"code":"Quantity"}]});
+        if let Some(q) = floor {
+            element["minValueQuantity"] = q;
+        }
+        if let Some(q) = ceiling {
+            element["maxValueQuantity"] = q;
+        }
+        let values = base.json["differential"]["element"].as_array_mut().unwrap();
+        *values
+            .iter_mut()
+            .find(|e| e["id"] == "Observation.value[x]")
+            .unwrap() = element;
+        Pool::new(&package)
+    };
+    let compare = |a: &Pool, b: &Pool| diff("a", a, "b", b, &Filter::default());
+    let wide = pool(Some(quantity("1")), Some(quantity("2.000000000000000001")));
+    let narrow = pool(Some(quantity("1.1")), Some(quantity("2")));
+    let report = compare(&wide, &narrow);
+    assert_eq!(report.count(Severity::Breaking), 4);
+    let bound = change(&report, "bound-tightened", "Observation.value[x]").unwrap();
+    assert_eq!(
+        bound.old.as_deref(),
+        Some("2.000000000000000001 mg (http://unitsofmeasure.org)")
+    );
+    assert_eq!(compare(&narrow, &wide).count(Severity::Info), 4);
+    let unset = pool(None, None);
+    assert_eq!(compare(&unset, &wide).count(Severity::Breaking), 4);
+    assert_eq!(compare(&wide, &unset).count(Severity::Info), 4);
+    let only_min = pool(Some(quantity("1")), None);
+    let mut renamed = quantity("1.00");
+    renamed["unit"] = json!("mg");
+    assert_eq!(compare(&only_min, &pool(Some(renamed), None)).worst(), None);
+    for (field, other) in [
+        ("code", json!("g")),
+        ("code", json!("MG")),
+        ("system", json!("https://example.org")),
+        ("system", json!("")),
+        ("comparator", json!("<")),
+        ("value", json!("2")),
+    ] {
+        let mut changed = quantity("2");
+        changed[field] = other;
+        assert_eq!(compare(&only_min, &pool(Some(changed), None)).worst(), None);
+    }
+    let display_only = pool(Some(json!({"value":2,"unit":"mg"})), None);
+    assert_eq!(compare(&only_min, &display_only).worst(), None);
+    assert_eq!(compare(&unset, &display_only).worst(), None);
+}

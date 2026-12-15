@@ -59,12 +59,12 @@ pub const RULES: &[(&str, Severity, &str)] = &[
     (
         "bound-tightened",
         Severity::Breaking,
-        "A length, numeric or temporal limit became stricter",
+        "A length, numeric, temporal or quantity limit became stricter",
     ),
     (
         "bound-relaxed",
         Severity::Info,
-        "A length, numeric or temporal limit became less restrictive",
+        "A length, numeric, temporal or quantity limit became less restrictive",
     ),
     (
         "min-increased",

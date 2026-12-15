@@ -127,9 +127,16 @@ pub struct Profile {
 // element IDs (including named slices) alongside the converted schema.
 type Bounds = BTreeMap<(String, String), Bound>;
 
+#[derive(Clone, PartialEq)]
+pub(crate) struct CodedUnit {
+    system: String,
+    code: String,
+}
+
 #[derive(Clone)]
 pub(crate) enum Bound {
     Numeric(BigDecimal),
+    Quantity(BigDecimal, CodedUnit),
     Date(String),
     Clock {
         source: String,
@@ -144,6 +151,7 @@ impl Bound {
     pub(crate) fn text(&self) -> String {
         match self {
             Self::Numeric(n) => n.to_string(),
+            Self::Quantity(n, unit) => format!("{n} {} ({})", unit.code, unit.system),
             Self::Date(s) | Self::Clock { source: s, .. } => s.clone(),
             Self::Invalid => unreachable!("invalid bounds are never compared"),
         }
@@ -152,6 +160,7 @@ impl Bound {
     pub(crate) fn compare(&self, other: &Self) -> Option<std::cmp::Ordering> {
         match (self, other) {
             (Self::Numeric(a), Self::Numeric(b)) => Some(a.cmp(b)),
+            (Self::Quantity(a, u), Self::Quantity(b, v)) if u == v => Some(a.cmp(b)),
             (Self::Date(a), Self::Date(b)) => {
                 // A date can be just a year or month. Overlapping precision
                 // gives no definite tightening or relaxation.
@@ -172,7 +181,7 @@ impl Bound {
                     ..
                 },
             ) => Some((a, sa).cmp(&(b, sb))),
-            // A partial date has no time zone to compare with a timestamp.
+            // No implicit time zone or unit conversion.
             _ => None,
         }
     }
@@ -261,6 +270,30 @@ fn timestamp_bound(s: &str) -> Option<Bound> {
     clock_bound(s, clock, day * 1440 - offset)
 }
 
+// Parse the original JSON token so close limits never round to the same f64.
+fn decimal(value: &Value) -> Option<BigDecimal> {
+    value.as_number()?.as_str().parse().ok()
+}
+
+fn quantity_bound(q: &Value) -> Option<Bound> {
+    // A comparator describes a range. The unit label is display text only.
+    if q.get("comparator").is_some() || q.get("_comparator").is_some() {
+        return None;
+    }
+    let system = q["system"].as_str()?;
+    let code = q["code"].as_str()?;
+    if system.trim().is_empty() || code.trim().is_empty() {
+        return None;
+    }
+    Some(Bound::Quantity(
+        decimal(&q["value"])?,
+        CodedUnit {
+            system: system.to_owned(),
+            code: code.to_owned(),
+        },
+    ))
+}
+
 fn bounds_of(json: &Value) -> Bounds {
     let mut bounds = Bounds::new();
     let elements = json["differential"]["element"]
@@ -296,11 +329,8 @@ fn bounds_of(json: &Value) -> Bounds {
                     .and_then(|n| n.parse::<i64>().ok())
                     .map(BigDecimal::from)
                     .map(Bound::Numeric),
-                // Parse the original JSON token so close limits never round to the same f64.
-                "minValueDecimal" | "maxValueDecimal" => value
-                    .as_number()
-                    .and_then(|n| n.as_str().parse().ok())
-                    .map(Bound::Numeric),
+                "minValueDecimal" | "maxValueDecimal" => decimal(value).map(Bound::Numeric),
+                "minValueQuantity" | "maxValueQuantity" => quantity_bound(value),
                 _ => continue,
             };
             bounds.insert(

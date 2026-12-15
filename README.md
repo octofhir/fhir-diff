@@ -65,7 +65,14 @@ are compared by numeric value with the precision of the JSON input, so
 Overlapping partial dates such as `2024` and `2024-05` have no definite order,
 so the diff skips that comparison. Timestamps compare in UTC across offsets
 while reports keep the original values. A date-only `dateTime` is compared
-only with another date-only value. Quantity bounds remain outside this check.
+only with another date-only value.
+
+For `minValueQuantity` and `maxValueQuantity`, the diff requires a numeric
+value, an explicit `system` and `code`, and no comparator. It compares
+values only when both coded units match exactly. For example, changing
+a maximum from 10 mg to 9 mg is breaking. A change from 10 mg to 0.009 g
+is skipped because the diff does not convert units. The display label
+(`unit`) does not affect the comparison.
 
 A new `0..0` slice can reject data that previously matched no named slice.
 Under open or open-at-end slicing, the report marks this as `max-decreased`
