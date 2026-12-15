@@ -440,3 +440,70 @@ fn excluding_an_otherwise_allowed_slice_is_breaking() {
     );
     assert!(change(&closed, "max-decreased", path).is_none());
 }
+
+#[test]
+fn length_and_integer_bounds_are_distinct_from_cardinality() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let pool = |length: Option<i64>, floor: i64, ceiling: i64| {
+        let mut package = load(&format!("{root}/tests/fixtures/old")).unwrap();
+        let patient = package
+            .package
+            .definitions
+            .iter_mut()
+            .find(|d| d.json["name"] == "ExamplePatient")
+            .unwrap();
+        patient.json["differential"]["element"] = serde_json::json!([
+            {"id":"Patient.name.family","path":"Patient.name.family","maxLength":length},
+            {"id":"Patient.multipleBirth[x]","path":"Patient.multipleBirth[x]","type":[{"code":"integer"}],"minValueInteger":floor,"maxValueInteger":ceiling}
+        ]);
+        if length.is_none() {
+            patient.json["differential"]["element"][0]
+                .as_object_mut()
+                .unwrap()
+                .remove("maxLength");
+        }
+        Pool::new(&package)
+    };
+    let wide = pool(Some(120), 1, 10);
+    let narrow = pool(Some(80), 2, 9);
+    let no_length = pool(None, 1, 10);
+    let added = diff("old", &no_length, "new", &wide, &Filter::default());
+    assert_eq!(added.count(Severity::Breaking), 1);
+    let removed = diff("old", &wide, "new", &no_length, &Filter::default());
+    assert_eq!(removed.worst(), Some(Severity::Info));
+    for (a, b, rule, severity) in [
+        (&wide, &narrow, "bound-tightened", Severity::Breaking),
+        (&narrow, &wide, "bound-relaxed", Severity::Info),
+    ] {
+        let report = diff("old", a, "new", b, &Filter::default());
+        let changes: Vec<_> = report.profiles.iter().flat_map(|p| &p.changes).collect();
+        assert_eq!(changes.len(), 3, "{changes:?}");
+        assert!(
+            changes
+                .iter()
+                .all(|c| c.rule == rule && c.severity == severity)
+        );
+        assert!(change(&report, rule, "Patient.name.family").is_some());
+    }
+}
+
+#[test]
+fn borrowed_bounds_apply_before_the_derived_differential() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let old = load(&format!("{root}/tests/fixtures/borrow/old")).unwrap();
+    let mut new = load(&format!("{root}/tests/fixtures/borrow/new")).unwrap();
+    for d in &mut new.package.definitions {
+        let max = if d.json["id"] == "base-obs" { 80 } else { 40 };
+        d.json["differential"]["element"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!({
+                "id":"Observation.code.text","path":"Observation.code.text","maxLength":max
+            }));
+    }
+    let (a, b) = Pool::pair(&old, &new);
+    let report = diff("old", &a, "new", &b, &Filter::default());
+    let bound = change(&report, "bound-tightened", "Observation.code.text").unwrap();
+    assert_eq!(bound.old.as_deref(), Some("80"));
+    assert_eq!(bound.new.as_deref(), Some("40"));
+}

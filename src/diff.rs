@@ -57,6 +57,16 @@ pub const RULES: &[(&str, Severity, &str)] = &[
         "The profile is based on a different definition",
     ),
     (
+        "bound-tightened",
+        Severity::Breaking,
+        "A length or integer limit became stricter",
+    ),
+    (
+        "bound-relaxed",
+        Severity::Info,
+        "A length or integer limit became less restrictive",
+    ),
+    (
         "min-increased",
         Severity::Breaking,
         "The minimum cardinality went up",
@@ -376,6 +386,7 @@ pub fn diff(old_id: &str, old: &Pool, new_id: &str, new: &Pool, filter: &Filter)
                         n.base.clone(),
                     ));
                 }
+                compare_bounds(old, &o.url, new, &n.url, &mut changes);
                 let mut walker = Walker {
                     old,
                     new,
@@ -626,6 +637,45 @@ fn change(
         message: message.to_owned(),
         old,
         new,
+    }
+}
+
+fn compare_bounds(old: &Pool, old_url: &str, new: &Pool, new_url: &str, changes: &mut Vec<Change>) {
+    let before = old.effective_bounds(old_url);
+    let after = new.effective_bounds(new_url);
+    for key @ (path, field) in before
+        .keys()
+        .chain(after.keys())
+        .copied()
+        .collect::<BTreeSet<_>>()
+    {
+        let from = before.get(&key);
+        let to = after.get(&key);
+        if from == to {
+            continue;
+        }
+        let tighter = match (from, to) {
+            (Some(a), Some(b)) if field.starts_with("min") => b > a,
+            (Some(a), Some(b)) => b < a,
+            _ => to.is_some(),
+        };
+        let from = from.map(ToString::to_string);
+        let to = to.map(ToString::to_string);
+        changes.push(change(
+            if tighter {
+                "bound-tightened"
+            } else {
+                "bound-relaxed"
+            },
+            path,
+            &format!(
+                "{field} {} → {}",
+                from.as_deref().unwrap_or("unset"),
+                to.as_deref().unwrap_or("unset")
+            ),
+            from,
+            to,
+        ));
     }
 }
 

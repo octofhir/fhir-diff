@@ -50,9 +50,16 @@ all of them if none is marked.
 
 | Severity | Rules |
 |---|---|
-| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `profile-replaced`, `min-increased` (including a new required slice), `max-decreased`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `invariant-promoted` (warning → error), `fixed-added`, `fixed-changed`, `slicing-closed`, `slicing-ordered`, `slicing-open-at-end` (unmatched entries must come last) |
+| **breaking**: an instance valid against the old profile may be invalid against the new one, or implementers gain an obligation | `profile-removed`, `profile-replaced`, `min-increased` (including a new required slice), `max-decreased`, `bound-tightened`, `type-removed`, `target-removed`, `must-support-added`, `binding-stronger` (to extensible or required), `binding-added` (required or extensible), `invariant-added` (error), `invariant-promoted` (warning → error), `fixed-added`, `fixed-changed`, `slicing-closed`, `slicing-ordered`, `slicing-open-at-end` (unmatched entries must come last) |
 | **warning**: may break, depending on content the diff does not see | `value-set-changed` (under a required or extensible binding), `invariant-changed`, `invariant-warning-added`, `target-narrowed`, `base-changed`, `slice-removed`, `slicing-discriminator-changed`, `modifier-changed` |
-| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-moved`, `invariant-removed`, `invariant-demoted` (error → warning), `fixed-removed`, `slicing-opened`, `slicing-unordered`, `slice-added` |
+| **info**: relaxations and additions | `profile-added`, `min-decreased`, `max-increased`, `bound-relaxed`, `type-added`, `target-added`, `must-support-removed`, `binding-stronger-advisory` (example → preferred), `binding-weaker`, `invariant-moved`, `invariant-removed`, `invariant-demoted` (error → warning), `fixed-removed`, `slicing-opened`, `slicing-unordered`, `slice-added` |
+
+A shorter `maxLength`, a higher `minValueInteger` or a lower `maxValueInteger`
+can invalidate existing data even when cardinality stays the same.
+The diff compares explicit limits by element ID across the profile and its
+available package bases. It covers `maxLength` and integer bounds
+(`integer`, `integer64`, `positiveInt`, `unsignedInt`). Decimal, date, time and
+quantity bounds remain outside this check.
 
 A new `0..0` slice can reject data that previously matched no named slice.
 Under open or open-at-end slicing, the report marks this as `max-decreased`

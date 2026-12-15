@@ -122,10 +122,46 @@ pub struct Profile {
     pub tree: Node,
 }
 
+// The current schema converter omits primitive limits. Keep their source
+// element IDs (including named slices) alongside the converted schema.
+type Bounds = BTreeMap<(String, String), i64>;
+
+fn bounds_of(json: &Value) -> Bounds {
+    let mut bounds = Bounds::new();
+    let elements = json["differential"]["element"]
+        .as_array()
+        .or_else(|| json["snapshot"]["element"].as_array());
+    for element in elements.into_iter().flatten() {
+        let Some(path) = element["id"].as_str().or_else(|| element["path"].as_str()) else {
+            continue;
+        };
+        for (key, value) in element.as_object().into_iter().flatten() {
+            let limit = match key.as_str() {
+                "maxLength"
+                | "minValueInteger"
+                | "maxValueInteger"
+                | "minValuePositiveInt"
+                | "maxValuePositiveInt"
+                | "minValueUnsignedInt"
+                | "maxValueUnsignedInt" => value.as_i64(),
+                "minValueInteger64" | "maxValueInteger64" => {
+                    value.as_str().and_then(|n| n.parse().ok())
+                }
+                _ => continue,
+            };
+            if let Some(limit) = limit {
+                bounds.insert((path.to_owned(), key.clone()), limit);
+            }
+        }
+    }
+    bounds
+}
+
 /// Every schema a package's profiles may be based on: the package's own, its dependencies'
 /// and the core release's.
 pub struct Pool {
     by_url: HashMap<String, FhirSchema>,
+    bounds: HashMap<String, Bounds>,
     core: &'static HashMap<String, FhirSchema>,
     /// The package's own constraint definitions, in file order.
     own: Vec<(String, FhirSchema, Definition)>,
@@ -158,6 +194,7 @@ impl Pool {
         let core = octofhir_fhirschema::get_schemas(release(&loaded.package.fhir_versions));
         let mut pool = Self {
             by_url: HashMap::new(),
+            bounds: HashMap::new(),
             core,
             own: Vec::new(),
             skipped: Vec::new(),
@@ -167,6 +204,8 @@ impl Pool {
         for package in &loaded.dependencies {
             for definition in &package.definitions {
                 if let Ok(schema) = convert(&definition.json) {
+                    pool.bounds
+                        .insert(schema.url.clone(), bounds_of(&definition.json));
                     pool.by_url.insert(schema.url.clone(), schema);
                 }
             }
@@ -174,6 +213,8 @@ impl Pool {
         for definition in &loaded.package.definitions {
             match convert(&definition.json) {
                 Ok(schema) => {
+                    pool.bounds
+                        .insert(schema.url.clone(), bounds_of(&definition.json));
                     pool.by_url.insert(schema.url.clone(), schema.clone());
                     if definition.json["derivation"] == "constraint" {
                         pool.own
@@ -217,6 +258,9 @@ impl Pool {
                 None => match other.by_url.get(&plain) {
                     Some(schema) => {
                         self.by_url.insert(plain.clone(), schema.clone());
+                        if let Some(bounds) = other.bounds.get(&plain) {
+                            self.bounds.insert(plain.clone(), bounds.clone());
+                        }
                         self.borrowed.insert(plain);
                         schema.clone()
                     }
@@ -225,6 +269,27 @@ impl Pool {
             };
             pending.extend(schema.base);
         }
+    }
+
+    pub(crate) fn effective_bounds(&self, url: &str) -> BTreeMap<(&str, &str), i64> {
+        let mut result = BTreeMap::new();
+        let mut seen = BTreeSet::new();
+        let mut current = self.schema(url);
+        while let Some(schema) = current {
+            if !seen.insert(&schema.url) {
+                break;
+            }
+            if let Some(bounds) = self.bounds.get(&schema.url) {
+                for ((path, key), value) in bounds {
+                    // Visit the derived profile first so an explicit override wins.
+                    result
+                        .entry((path.as_str(), key.as_str()))
+                        .or_insert(*value);
+                }
+            }
+            current = schema.base.as_deref().and_then(|base| self.schema(base));
+        }
+        result
     }
 
     fn schema(&self, url: &str) -> Option<&FhirSchema> {
