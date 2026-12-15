@@ -257,3 +257,111 @@ fn changed_activity_and_search_combination_rules_are_detected() {
         2
     );
 }
+
+fn expectation(code: &str) -> Value {
+    json!([{"url":"http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation","valueCode":code}])
+}
+
+#[test]
+fn us_core_removes_required_media_but_only_optional_patient_gender() {
+    let old = json!({"instantiates":["urn:example"],"rest":[{"mode":"server","resource":[
+        {"type":"Media","extension":expectation("SHALL")},
+        {"type":"Patient","searchParam":[{"name":"gender","type":"token","extension":expectation("MAY")}],
+         "interaction":[{"code":"update","extension":expectation("SHOULD")}]}
+    ]}]});
+    let mut new = json!({"rest":[{"mode":"server","resource":[{"type":"Patient"}]}]});
+    let report = compare("CapabilityStatement", old.clone(), new.clone());
+    let changes = &report.resources[0].changes;
+    assert_eq!(report.count(Breaking), 1);
+    assert!(
+        changes
+            .iter()
+            .any(|c| c.path.ends_with("resource[Media]") && c.severity == Breaking)
+    );
+    assert!(
+        changes
+            .iter()
+            .any(|c| c.path.ends_with("searchParam[gender]") && c.severity == Warning)
+    );
+    assert!(
+        changes
+            .iter()
+            .any(|c| c.old.as_deref() == Some("update") && c.severity == Warning)
+    );
+    new["imports"] = json!(["urn:other"]);
+    assert_eq!(compare("CapabilityStatement", old, new).count(Breaking), 0);
+}
+
+#[test]
+fn weakening_a_required_server_capability_hides_no_loss() {
+    let cs = |code: &str| {
+        json!({"rest":[{"mode":"server","resource":[{"type":"Patient",
+            "interaction":[{"code":"read","extension":expectation(code)}],
+            "searchParam":[{"name":"family","extension":expectation(code)}],
+            "searchInclude":["Patient:link"],"_searchInclude":[{"extension":expectation(code)}]
+        }]}]})
+    };
+    let report = compare("CapabilityStatement", cs("SHALL"), cs("MAY"));
+    assert_eq!(report.count(Breaking), 3);
+    assert!(
+        report.resources[0]
+            .changes
+            .iter()
+            .all(|c| c.rule == "capability-expectation-changed")
+    );
+}
+
+#[test]
+fn resource_scoped_overrides_and_moved_operations_need_distinct_severities() {
+    let global = json!({"name":"_id","type":"token"});
+    let operation = json!({"name":"everything","definition":"urn:op"});
+    let old = json!({"rest":[{"mode":"server","searchParam":[global],"resource":[{"type":"Patient","operation":[operation]}]}]});
+    let new = json!({"rest":[{"mode":"server","searchParam":[global],"operation":[operation],"resource":[{"type":"Patient","searchParam":[{"name":"_id","type":"string"}]}]}]});
+    let report = compare("CapabilityStatement", old, new);
+    assert_eq!(report.count(Breaking), 1);
+    assert!(
+        report.resources[0]
+            .changes
+            .iter()
+            .any(|c| c.path.ends_with("searchParam[_id].type") && c.severity == Breaking)
+    );
+    assert!(report.resources[0].changes.iter().any(|c| {
+        c.path.ends_with(".resource[Patient].operation[everything]") && c.severity == Warning
+    }));
+}
+
+#[test]
+fn domain_resource_does_not_cover_all_resource_types() {
+    let report = compare(
+        "SearchParameter",
+        json!({"base":["Binary","Bundle","Parameters","Patient"]}),
+        json!({"base":["DomainResource"]}),
+    );
+    assert_eq!(report.count(Breaking), 3);
+}
+
+#[test]
+fn canonical_pinning_is_one_change_and_retirement_is_not_silent() {
+    let cs = |canonical: &str| json!({"rest":[{"mode":"server","resource":[{"type":"Patient","supportedProfile":[canonical],"searchParam":[{"name":"x","definition":canonical}]}]}]});
+    for (old, new, severity) in [("urn:x", "urn:x|1", Info), ("urn:x|1", "urn:x|2", Warning)] {
+        let report = compare("CapabilityStatement", cs(old), cs(new));
+        assert_eq!(report.count(severity), 2);
+        assert!(
+            report.resources[0]
+                .changes
+                .iter()
+                .all(|c| c.rule == "capability-pin-changed"
+                    && c.old.as_deref() == Some(old)
+                    && c.new.as_deref() == Some(new))
+        );
+    }
+    assert_eq!(
+        compare(
+            "CodeSystem",
+            json!({"status":"active"}),
+            json!({"status":"retired"})
+        )
+        .worst(),
+        Some(Warning)
+    );
+}

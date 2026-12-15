@@ -4,7 +4,6 @@ use super::*;
 #[derive(Debug)]
 struct Concept {
     display: Option<String>,
-    parents: Set,
     flags: Fields,
 }
 
@@ -12,6 +11,8 @@ struct Concept {
 pub(super) struct Codes {
     fields: Fields,
     concepts: BTreeMap<String, Concept>,
+    // Keyed by child so forward references and fragment-only edges survive.
+    parents: BTreeMap<String, Set>,
 }
 
 impl Codes {
@@ -30,7 +31,24 @@ impl Codes {
                 ],
             ),
             concepts: BTreeMap::new(),
+            parents: BTreeMap::new(),
         };
+        // An implementation may use a local property code for a standard URI.
+        let mut aliases = BTreeMap::new();
+        for declaration in items(resource, "property") {
+            let local = text(declaration, "code");
+            if let Some(name) =
+                text(declaration, "uri").strip_prefix("http://hl7.org/fhir/concept-properties#")
+                && aliases
+                    .insert(local, name)
+                    .is_some_and(|previous| previous != name)
+            {
+                return Err(format!(
+                    "{}: conflicting property definition {local}",
+                    text(resource, "url")
+                ));
+            }
+        }
         let mut stack = vec![(resource, "")];
         while let Some((item, parent)) = stack.pop() {
             for child in items(item, "concept") {
@@ -38,25 +56,59 @@ impl Codes {
                 if code.is_empty() {
                     continue;
                 }
+                if !parent.is_empty() {
+                    out.parents
+                        .entry(code.into())
+                        .or_default()
+                        .insert(parent.into());
+                }
                 let mut flags = Fields::new();
                 for property in items(child, "property") {
-                    let (name, key) = match text(property, "code") {
+                    let local = text(property, "code");
+                    let name = aliases.get(local).copied().unwrap_or(local);
+                    let (name, key) = match name {
+                        "parent" | "child" => {
+                            let other = text(property, "valueCode");
+                            if !other.is_empty() {
+                                let (parent, child) = if name == "parent" {
+                                    (other, code)
+                                } else {
+                                    (code, other)
+                                };
+                                out.parents
+                                    .entry(child.into())
+                                    .or_default()
+                                    .insert(parent.into());
+                            }
+                            continue;
+                        }
                         "inactive" => ("inactive", "valueBoolean"),
                         "notSelectable" => ("notSelectable", "valueBoolean"),
                         "status" => ("status", "valueCode"),
                         _ => continue,
                     };
                     if let Some(value) = fields(property, &[key]).remove(key) {
-                        flags.insert(name, value);
+                        match flags.entry(name) {
+                            std::collections::btree_map::Entry::Vacant(slot) => {
+                                slot.insert(value);
+                            }
+                            std::collections::btree_map::Entry::Occupied(slot)
+                                if slot.get() != &value =>
+                            {
+                                return Err(format!(
+                                    "{}: conflicting {name} properties of code {code}",
+                                    text(resource, "url")
+                                ));
+                            }
+                            _ => {}
+                        }
                     }
                 }
                 let display = string(child, "display");
-                let entry = match out.concepts.entry(code.into()) {
-                    std::collections::btree_map::Entry::Vacant(slot) => slot.insert(Concept {
-                        display,
-                        flags,
-                        parents: Set::new(),
-                    }),
+                match out.concepts.entry(code.into()) {
+                    std::collections::btree_map::Entry::Vacant(slot) => {
+                        slot.insert(Concept { display, flags });
+                    }
                     std::collections::btree_map::Entry::Occupied(slot) => {
                         let current = slot.into_mut();
                         if current.display != display || current.flags != flags {
@@ -65,11 +117,7 @@ impl Codes {
                                 text(resource, "url")
                             ));
                         }
-                        current
                     }
-                };
-                if !parent.is_empty() {
-                    entry.parents.insert(parent.to_owned());
                 }
                 stack.push((child, code));
             }
@@ -129,17 +177,6 @@ impl Codes {
                     next.display.as_deref(),
                 );
             }
-            if old.parents != next.parents {
-                emit(
-                    out,
-                    "code-parent-changed",
-                    Warning,
-                    &format!("CodeSystem.concept[{code}]"),
-                    "Concept hierarchy changed",
-                    Some(&serde_json::json!(old.parents).to_string()),
-                    Some(&serde_json::json!(next.parents).to_string()),
-                );
-            }
             if old.flags != next.flags {
                 compare_fields(
                     &old.flags,
@@ -147,6 +184,26 @@ impl Codes {
                     &format!("CodeSystem.concept[{code}].property"),
                     out,
                     |_, _, _| ("code-property-changed", Warning),
+                );
+            }
+        }
+        let empty = Set::new();
+        for code in keys(&self.parents, &new.parents) {
+            // An added or removed concept is reported separately.
+            if self.concepts.contains_key(code) != new.concepts.contains_key(code) {
+                continue;
+            }
+            let before = self.parents.get(code).unwrap_or(&empty);
+            let after = new.parents.get(code).unwrap_or(&empty);
+            if before != after {
+                emit(
+                    out,
+                    "code-parent-changed",
+                    Warning,
+                    &format!("CodeSystem.concept[{code}]"),
+                    "Concept hierarchy changed",
+                    Some(&serde_json::json!(before).to_string()),
+                    Some(&serde_json::json!(after).to_string()),
                 );
             }
         }
@@ -241,6 +298,17 @@ impl Values {
                 .all(|(_, version)| version.is_empty())
     }
 
+    fn ambiguous_exclusions(&self) -> impl Iterator<Item = &(String, String)> {
+        self.exclude.explicit.iter().filter_map(|(key, excluded)| {
+            let included = self.include.explicit.get(key)?;
+            let folded: Set = excluded.iter().map(|c| c.to_lowercase()).collect();
+            included
+                .difference(excluded)
+                .any(|code| folded.contains(&code.to_lowercase()))
+                .then_some(key)
+        })
+    }
+
     pub(super) fn compare(&self, new: &Self, out: &mut Vec<Change>) {
         if !self.composed || !new.composed {
             if self.composed != new.composed {
@@ -264,6 +332,12 @@ impl Values {
             |_, _, _| ("value-set-policy-changed", Warning),
         );
         let exact = self.explicit() && new.explicit() && self.flags == new.flags;
+        // A case-only exclusion can remove a code in a case-insensitive
+        // system. Keep the uncertainty local to its system and version.
+        let uncertain: BTreeSet<_> = self
+            .ambiguous_exclusions()
+            .chain(new.ambiguous_exclusions())
+            .collect();
         for (kind, left, right) in [
             ("include", &self.include, &new.include),
             ("exclude", &self.exclude, &new.exclude),
@@ -291,11 +365,12 @@ impl Values {
                     Some(clause),
                 );
             }
-            if exact && kind == "exclude" {
-                continue;
-            }
             let empty = Set::new();
             for key in keys(&left.explicit, &right.explicit) {
+                let exact = exact && !uncertain.contains(key);
+                if exact && kind == "exclude" {
+                    continue;
+                }
                 let (system, version) = key;
                 let id = if version.is_empty() {
                     system.clone()
@@ -384,5 +459,90 @@ impl Values {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn conflicting_flags_fail_independently_of_order() {
+        for (name, field, first, second) in [
+            ("inactive", "valueBoolean", json!(true), json!(false)),
+            ("notSelectable", "valueBoolean", json!(false), json!(true)),
+            ("status", "valueCode", json!("active"), json!("retired")),
+        ] {
+            let system = |a: &Value, b: &Value| json!({"concept":[{"code":"A","property":[{"code":name,(field):a},{"code":name,(field):b}]}]});
+            assert!(Codes::read(&system(&first, &second)).is_err());
+            assert!(Codes::read(&system(&second, &first)).is_err());
+            assert!(Codes::read(&system(&first, &first)).is_ok());
+        }
+    }
+
+    #[test]
+    fn nesting_and_declared_edges_describe_the_same_hierarchy() {
+        let nested =
+            Codes::read(&json!({"concept":[{"code":"P","concept":[{"code":"C"}]}]})).unwrap();
+        let direct=Codes::read(&json!({"concept":[{"code":"P","property":[{"code":"child","valueCode":"C"}]},{"code":"C"}]})).unwrap();
+        let parent = |code: &str| {
+            Codes::read(&json!({
+            "property":[{"code":"broader","uri":"http://hl7.org/fhir/concept-properties#parent"}],
+            "concept":[{"code":"C","property":[{"code":"broader","valueCode":code}]},{"code":"P"}]
+        })).unwrap()
+        };
+        let mut changes = Vec::new();
+        nested.compare(&direct, &mut changes);
+        direct.compare(&parent("P"), &mut changes);
+        assert!(changes.is_empty(), "{changes:?}");
+        nested.compare(&parent("Q"), &mut changes);
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].rule, "code-parent-changed");
+        assert_eq!(changes[0].path, "CodeSystem.concept[C]");
+    }
+
+    #[test]
+    fn a_fragment_can_advertise_a_child_without_defining_the_child() {
+        let fragment = |child: &str| {
+            Codes::read(&json!({"content":"fragment","concept":[
+                {"code":"P","property":[{"code":"child","valueCode":child}]}
+            ]}))
+            .unwrap()
+        };
+        let mut changes = Vec::new();
+        fragment("A").compare(&fragment("B"), &mut changes);
+        assert_eq!(changes.len(), 2);
+        assert!(
+            changes
+                .iter()
+                .all(|c| c.rule == "code-parent-changed" && c.severity == Warning)
+        );
+    }
+
+    #[test]
+    fn case_only_exclusions_make_only_their_own_system_uncertain() {
+        let set = |codes: &[&str], exclude: bool, other: &str| {
+            let mut compose = json!({"include":[
+                {"system":"urn:s","concept":codes.iter().map(|c|json!({"code":c})).collect::<Vec<_>>()},
+                {"system":"urn:t","concept":[{"code":other}]}
+            ]});
+            if exclude {
+                compose["exclude"] = json!([{"system":"urn:s","concept":[{"code":"a"}]}]);
+            }
+            Values::read(&json!({"compose":compose}))
+        };
+        let both = set(&["A", "B"], false, "X");
+        let uncertain = set(&["A", "B"], true, "X");
+        let mut changes = Vec::new();
+        both.compare(&uncertain, &mut changes);
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].severity, Warning);
+        assert!(changes[0].path.contains("exclude"));
+        changes.clear();
+        uncertain.compare(&set(&["B"], false, "Y"), &mut changes);
+        let breaking: Vec<_> = changes.iter().filter(|c| c.severity == Breaking).collect();
+        assert_eq!(breaking.len(), 1);
+        assert_eq!(breaking[0].old.as_deref(), Some("X"));
     }
 }

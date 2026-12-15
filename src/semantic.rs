@@ -27,6 +27,7 @@ type Fields = BTreeMap<&'static str, String>;
 
 #[derive(Debug)]
 struct Entry {
+    publication_status: Option<String>,
     version: Option<String>,
     body: Body,
 }
@@ -89,7 +90,14 @@ impl Catalog {
             "CapabilityStatement" => Body::Capability(contracts::Capability::read(resource)?),
             _ => unreachable!(),
         };
-        self.entries.insert(key, Entry { version, body });
+        self.entries.insert(
+            key,
+            Entry {
+                version,
+                publication_status: string(resource, "status"),
+                body,
+            },
+        );
         Ok(true)
     }
 }
@@ -230,6 +238,17 @@ pub fn diff(old_id: &str, old: &Catalog, new_id: &str, new: &Catalog) -> Report 
                         left.compare(right, &mut changes)
                     }
                     _ => unreachable!("catalog keys include resource type"),
+                }
+                if a.publication_status != b.publication_status {
+                    emit(
+                        &mut changes,
+                        "publication-status-changed",
+                        Warning,
+                        &format!("{kind}.status"),
+                        "Publication status changed",
+                        a.publication_status.as_deref(),
+                        b.publication_status.as_deref(),
+                    );
                 }
                 if changes.is_empty() {
                     Status::Unchanged

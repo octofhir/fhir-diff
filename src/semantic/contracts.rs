@@ -62,8 +62,13 @@ impl Search {
                 continue;
             }
             let path = format!("SearchParameter.{field}");
-            let wildcard = next.contains("Resource") || next.contains("DomainResource");
             for value in old.difference(next) {
+                let wildcard = next.contains("Resource")
+                    || (next.contains("DomainResource")
+                        && !matches!(
+                            value.as_str(),
+                            "Resource" | "Binary" | "Bundle" | "Parameters"
+                        ));
                 let (rule, severity) = match field {
                     "base" if !next.is_empty() && !wildcard => ("search-base-removed", Breaking),
                     "target" if !next.is_empty() && !wildcard => {
@@ -106,10 +111,59 @@ impl Search {
     }
 }
 
+// The standard extension describes a conformance obligation. Some guides
+// also use it on rest.resource to qualify the entire resource type.
+fn expectation(value: &Value) -> Option<String> {
+    items(value, "extension")
+        .find(|e| {
+            text(e, "url")
+                == "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
+        })
+        .and_then(|e| string(e, "valueCode"))
+}
+
+fn removal(loss: Severity, level: Option<&str>) -> Severity {
+    match level {
+        None | Some("SHALL") => loss,
+        Some(_) => Warning,
+    }
+}
+
+fn changed_level(loss: Severity, a: Option<&str>, b: Option<&str>) -> (&'static str, Severity) {
+    let severity = match (a, b) {
+        (Some("SHALL"), Some("SHOULD" | "MAY" | "SHOULD-NOT")) => loss,
+        _ => Warning,
+    };
+    ("capability-expectation-changed", severity)
+}
+
+fn canonical(url: &str) -> &str {
+    url.split_once('|').map_or(url, |(base, _)| base)
+}
+
+fn pin_change(before: &str) -> (&'static str, Severity) {
+    (
+        "capability-pin-changed",
+        if before.contains('|') { Warning } else { Info },
+    )
+}
+
+// Pair references only if each side identifies one unambiguous version.
+fn unique_pins(values: &Set) -> BTreeMap<&str, Option<&str>> {
+    let mut map = BTreeMap::new();
+    for value in values {
+        map.entry(canonical(value))
+            .and_modify(|entry| *entry = None)
+            .or_insert(Some(value.as_str()));
+    }
+    map
+}
+
 #[derive(Debug, Default)]
 struct Surface {
     fields: Fields,
     lists: BTreeMap<&'static str, Set>,
+    levels: BTreeMap<&'static str, BTreeMap<String, String>>,
     // The same name may occur as an operation and as a search parameter.
     definitions: BTreeMap<(&'static str, String), Fields>,
 }
@@ -133,6 +187,9 @@ impl Surface {
             ),
             ..Self::default()
         };
+        if let Some(level) = expectation(item) {
+            out.fields.insert("expectation", level);
+        }
         for name in [
             "supportedProfile",
             "searchInclude",
@@ -141,16 +198,36 @@ impl Surface {
         ] {
             out.lists.insert(name, strings(item, name));
         }
-        out.lists.insert(
-            "interaction",
-            items(item, "interaction")
-                .filter_map(|v| string(v, "code"))
-                .collect(),
-        );
+        let mut interactions = Set::new();
+        for entry in items(item, "interaction") {
+            if let Some(code) = string(entry, "code") {
+                if let Some(level) = expectation(entry) {
+                    out.levels
+                        .entry("interaction")
+                        .or_default()
+                        .insert(code.clone(), level);
+                }
+                interactions.insert(code);
+            }
+        }
+        out.lists.insert("interaction", interactions);
+        for field in ["searchInclude", "searchRevInclude"] {
+            for (entry, metadata) in items(item, field).zip(items(item, &format!("_{field}"))) {
+                if let (Some(value), Some(level)) = (entry.as_str(), expectation(metadata)) {
+                    out.levels
+                        .entry(field)
+                        .or_default()
+                        .insert(value.to_owned(), level);
+                }
+            }
+        }
         for kind in ["searchParam", "operation"] {
             for entry in items(item, kind) {
                 if let Some(name) = string(entry, "name") {
-                    let definition = fields(entry, &["definition", "type"]);
+                    let mut definition = fields(entry, &["definition", "type"]);
+                    if let Some(level) = expectation(entry) {
+                        definition.insert("expectation", level);
+                    }
                     let key = (kind, name);
                     if let Some(existing) = out.definitions.get(&key)
                         && existing != &definition
@@ -164,15 +241,27 @@ impl Surface {
         Ok(out)
     }
 
+    fn level(&self, name: &str, value: &str) -> Option<&str> {
+        self.levels.get(name)?.get(value).map(String::as_str)
+    }
+
+    fn loss(&self, loss: Severity) -> Severity {
+        removal(loss, self.fields.get("expectation").map(String::as_str))
+    }
+
     fn compare(
         &self,
         new: &Self,
         path: &str,
         loss: Severity,
-        global: Option<&Self>,
+        globals: (&Self, &Self),
         out: &mut Vec<Change>,
     ) {
-        compare_fields(&self.fields, &new.fields, path, out, |_, a, b| {
+        let loss = self.loss(loss);
+        compare_fields(&self.fields, &new.fields, path, out, |key, a, b| {
+            if key == "expectation" {
+                return changed_level(loss, a, b);
+            }
             match (a, b) {
                 (Some("true"), Some("false")) => ("capability-restricted", loss),
                 (Some("false"), Some("true")) => ("capability-relaxed", Info),
@@ -181,11 +270,50 @@ impl Surface {
         });
         for (&name, old) in &self.lists {
             let next = &new.lists[name];
-            if old == next {
-                continue;
-            }
             let location = format!("{path}.{name}");
+            for value in old.intersection(next) {
+                let a = self.level(name, value);
+                let b = new.level(name, value);
+                if a != b {
+                    let (rule, severity) = changed_level(loss, a, b);
+                    emit(
+                        out,
+                        rule,
+                        severity,
+                        &format!("{location}[{value}].expectation"),
+                        "Conformance expectation changed",
+                        a,
+                        b,
+                    );
+                }
+            }
+            let mut paired = BTreeSet::new();
+            if name == "supportedProfile" && old != next {
+                let pins = unique_pins(next);
+                for (base, before) in unique_pins(old) {
+                    if let (Some(a), Some(Some(b))) = (before, pins.get(base))
+                        && a != *b
+                    {
+                        let (rule, severity) = pin_change(a);
+                        emit(
+                            out,
+                            rule,
+                            severity,
+                            &location,
+                            "Supported profile version pin changed",
+                            Some(a),
+                            Some(b),
+                        );
+                        paired.insert(a);
+                        paired.insert(*b);
+                    }
+                }
+            }
             for value in old.difference(next) {
+                if paired.contains(value.as_str()) {
+                    continue;
+                }
+                let loss = removal(loss, self.level(name, value));
                 let severity = match name {
                     "interaction" => loss,
                     "searchInclude" | "searchRevInclude"
@@ -211,6 +339,9 @@ impl Surface {
                 );
             }
             for value in next.difference(old) {
+                if paired.contains(value.as_str()) {
+                    continue;
+                }
                 emit(
                     out,
                     "capability-added",
@@ -225,14 +356,31 @@ impl Surface {
         for key in keys(&self.definitions, &new.definitions) {
             let (kind, name) = key;
             let location = format!("{path}.{kind}[{name}]");
-            let fallback = global
-                .filter(|_| *kind == "searchParam")
-                .and_then(|g| g.definitions.get(key));
-            match (
-                self.definitions.get(key),
-                new.definitions.get(key).or(fallback),
-            ) {
+            // Global search parameters apply to every resource. A system
+            // operation may instead be system-only (see OperationDefinition).
+            let mut before = self.definitions.get(key);
+            let mut after = new.definitions.get(key);
+            if *kind == "searchParam" {
+                before = before.or_else(|| globals.0.definitions.get(key));
+                after = after.or_else(|| globals.1.definitions.get(key));
+            }
+            let loss = removal(
+                loss,
+                before
+                    .and_then(|fields| fields.get("expectation"))
+                    .map(String::as_str),
+            );
+            match (before, after) {
                 (Some(a), Some(b)) => compare_fields(a, b, &location, out, |field, a, b| {
+                    if field == "expectation" {
+                        return changed_level(loss, a, b);
+                    }
+                    if field == "definition"
+                        && let (Some(old), Some(new)) = (a, b)
+                        && canonical(old) == canonical(new)
+                    {
+                        return pin_change(old);
+                    }
                     let severity = if field == "type" && a.is_some() && b.is_some() {
                         loss
                     } else {
@@ -240,15 +388,25 @@ impl Surface {
                     };
                     ("capability-definition-changed", severity)
                 }),
-                (Some(_), None) => emit(
-                    out,
-                    "capability-removed",
-                    loss,
-                    &location,
-                    &format!("Advertised {kind} removed"),
-                    Some(name),
-                    None,
-                ),
+                (Some(a), None) => {
+                    emit(
+                        out,
+                        "capability-removed",
+                        if *kind == "operation"
+                            && globals.1.definitions.get(key).is_some_and(|global| {
+                                global.get("definition") == a.get("definition")
+                            })
+                        {
+                            Warning
+                        } else {
+                            loss
+                        },
+                        &location,
+                        &format!("Advertised {kind} removed"),
+                        Some(name),
+                        None,
+                    )
+                }
                 (None, Some(_)) => emit(
                     out,
                     "capability-added",
@@ -338,9 +496,8 @@ impl Capability {
             |_, _, _| ("capability-policy-changed", Warning),
         );
         // An imported statement may provide support omitted from local entries.
-        let direct = [self, new]
-            .iter()
-            .all(|side| side.lists["imports"].is_empty() && side.lists["instantiates"].is_empty());
+        // Unlike imports, instantiates permits implementing a subset.
+        let direct = new.lists["imports"].is_empty();
         for (&name, old) in &self.lists {
             let next = &new.lists[name];
             if old == next {
@@ -418,11 +575,11 @@ impl Capability {
                     format!("{root}.resource[{key}]")
                 };
                 match (old.get(key), next.get(key)) {
-                    (Some(a), Some(b)) => a.compare(b, &location, loss, next.get(""), out),
-                    (Some(_), None) => emit(
+                    (Some(a), Some(b)) => a.compare(b, &location, loss, (&old[""], &next[""]), out),
+                    (Some(a), None) => emit(
                         out,
                         "capability-resource-removed",
-                        loss,
+                        a.loss(loss),
                         &location,
                         "REST resource removed",
                         Some(key),
