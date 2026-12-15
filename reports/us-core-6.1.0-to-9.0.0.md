@@ -5,11 +5,11 @@
 | Profiles compared | 70 |
 | Added | 11 |
 | Removed | 0 |
-| Changed | 48 |
-| Unchanged | 11 |
-| Breaking changes | 64 |
-| Warnings | 214 |
-| Other changes | 86 |
+| Changed | 53 |
+| Unchanged | 6 |
+| Breaking changes | 67 |
+| Warnings | 254 |
+| Other changes | 88 |
 
 ## Breaking changes by profile
 
@@ -18,15 +18,15 @@
 | [USCorePediatricHeadOccipitalFrontalCircumferencePercentileProfile](#uscorepediatricheadoccipitalfrontalcircumferencepercentileprofile) | 1 | 7 |
 | [USCorePediatricBMIforAgeObservationProfile](#uscorepediatricbmiforageobservationprofile) | 1 | 7 |
 | [USCorePediatricWeightForHeightObservationProfile](#uscorepediatricweightforheightobservationprofile) | 1 | 7 |
-| [USCoreBloodPressureProfile](#uscorebloodpressureprofile) | 1 | 9 |
+| [USCoreBloodPressureProfile](#uscorebloodpressureprofile) | 1 | 10 |
 | [USCoreBMIProfile](#uscorebmiprofile) | 1 | 7 |
 | [USCoreBodyHeightProfile](#uscorebodyheightprofile) | 1 | 7 |
 | [USCoreBodyTemperatureProfile](#uscorebodytemperatureprofile) | 1 | 7 |
 | [USCoreBodyWeightProfile](#uscorebodyweightprofile) | 1 | 7 |
-| [USCoreConditionProblemsHealthConcernsProfile](#uscoreconditionproblemshealthconcernsprofile) | 2 | 4 |
+| [USCoreConditionProblemsHealthConcernsProfile](#uscoreconditionproblemshealthconcernsprofile) | 2 | 5 |
 | [USCoreDeviceProfile](#uscoredeviceprofile) | 1 | 0 |
-| [USCoreDiagnosticReportProfileLaboratoryReporting](#uscorediagnosticreportprofilelaboratoryreporting) | 4 | 4 |
-| [USCoreDiagnosticReportProfileNoteExchange](#uscorediagnosticreportprofilenoteexchange) | 1 | 3 |
+| [USCoreDiagnosticReportProfileLaboratoryReporting](#uscorediagnosticreportprofilelaboratoryreporting) | 4 | 5 |
+| [USCoreDiagnosticReportProfileNoteExchange](#uscorediagnosticreportprofilenoteexchange) | 1 | 4 |
 | [USCoreEncounterProfile](#uscoreencounterprofile) | 2 | 2 |
 | [USCoreGoalProfile](#uscoregoalprofile) | 1 | 3 |
 | [USCoreHeadCircumferenceProfile](#uscoreheadcircumferenceprofile) | 1 | 7 |
@@ -34,17 +34,18 @@
 | [USCoreImmunizationProfile](#uscoreimmunizationprofile) | 5 | 6 |
 | [USCoreLocationProfile](#uscorelocationprofile) | 8 | 2 |
 | [USCoreMedicationDispenseProfile](#uscoremedicationdispenseprofile) | 3 | 3 |
-| [USCoreMedicationRequestProfile](#uscoremedicationrequestprofile) | 2 | 2 |
-| [USCoreObservationClinicalResultProfile](#uscoreobservationclinicalresultprofile) | 2 | 8 |
-| [USCoreLaboratoryResultObservationProfile](#uscorelaboratoryresultobservationprofile) | 7 | 9 |
+| [USCoreMedicationRequestProfile](#uscoremedicationrequestprofile) | 2 | 3 |
+| [USCoreObservationClinicalResultProfile](#uscoreobservationclinicalresultprofile) | 2 | 9 |
+| [USCoreLaboratoryResultObservationProfile](#uscorelaboratoryresultobservationprofile) | 7 | 10 |
+| [USCorePatientProfile](#uscorepatientprofile) | 1 | 4 |
 | [USCoreProcedureProfile](#uscoreprocedureprofile) | 2 | 8 |
-| [USCoreProvenance](#uscoreprovenance) | 1 | 6 |
-| [USCorePulseOximetryProfile](#uscorepulseoximetryprofile) | 1 | 9 |
-| [USCoreQuestionnaireResponseProfile](#uscorequestionnaireresponseprofile) | 2 | 2 |
-| [USCoreRaceExtension](#uscoreraceextension) | 1 | 0 |
+| [USCoreProvenance](#uscoreprovenance) | 1 | 7 |
+| [USCorePulseOximetryProfile](#uscorepulseoximetryprofile) | 1 | 11 |
+| [USCoreQuestionnaireResponseProfile](#uscorequestionnaireresponseprofile) | 2 | 10 |
+| [USCoreRaceExtension](#uscoreraceextension) | 1 | 2 |
 | [USCoreRespiratoryRateProfile](#uscorerespiratoryrateprofile) | 1 | 7 |
-| [USCoreServiceRequestProfile](#uscoreservicerequestprofile) | 1 | 2 |
-| [USCoreSmokingStatusProfile](#uscoresmokingstatusprofile) | 3 | 7 |
+| [USCoreServiceRequestProfile](#uscoreservicerequestprofile) | 1 | 3 |
+| [USCoreSmokingStatusProfile](#uscoresmokingstatusprofile) | 5 | 10 |
 | [USCoreSpecimenProfile](#uscorespecimenprofile) | 3 | 1 |
 | [USCoreVitalSignsProfile](#uscorevitalsignsprofile) | 1 | 7 |
 
@@ -130,6 +131,14 @@
 |---|---|---|---|
 | info | `profile-added` | `Observation` | The profile is new |
 
+### USCoreBirthSexExtension
+
+`http://hl7.org/fhir/us/core/StructureDefinition/us-core-birthsex` (6.1.0 → 9.0.0) — Extension, Changed
+
+| Severity | Rule | Element | Change |
+|---|---|---|---|
+| warning | `value-set-changed` | `Extension.valueCode` | Value set http://hl7.org/fhir/us/core/ValueSet/birthsex → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1021.24 |
+
 ### USCoreBloodPressureProfile
 
 `http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure` (6.1.0 → 9.0.0) — Observation, Changed
@@ -137,6 +146,7 @@
 | Severity | Rule | Element | Change |
 |---|---|---|---|
 | warning | `value-set-changed` | `Observation.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
+| warning | `slicing-discriminator-changed` | `Observation.component` | Slice discriminators pattern:code → value:code |
 | warning | `value-set-changed` | `Observation.component.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
 | warning | `value-set-changed` | `Observation.component:diastolic.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
 | warning | `value-set-changed` | `Observation.component:systolic.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
@@ -248,6 +258,7 @@
 | Severity | Rule | Element | Change |
 |---|---|---|---|
 | info | `must-support-removed` | `Condition.abatement` | No longer mustSupport |
+| warning | `slicing-discriminator-changed` | `Condition.category` | Slice discriminators pattern:$this → value:$this |
 | info | `must-support-removed` | `Condition.clinicalStatus` | No longer mustSupport |
 | warning | `slice-removed` | `Condition.extension:assertedDate` | Slice assertedDate was removed |
 | info | `must-support-removed` | `Condition.onset` | No longer mustSupport |
@@ -263,6 +274,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Condition.category` | Slice discriminators pattern:$this → value:$this |
 | info | `must-support-removed` | `Condition.category:screening-assessment` | No longer mustSupport |
 | warning | `value-set-changed` | `Condition.category:screening-assessment` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-screening-assessment-condition-category → http://hl7.org/fhir/us/core/ValueSet/us-core-simple-observation-category |
 | **breaking** | `must-support-added` | `Condition.meta` | Became mustSupport |
@@ -278,7 +290,9 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Coverage.class` | Slice discriminators pattern:type → value:type |
 | info | `must-support-removed` | `Coverage.class:group.name` | No longer mustSupport |
+| warning | `slicing-discriminator-changed` | `Coverage.identifier` | Slice discriminators pattern:type → value:type |
 
 ### USCoreDeviceProfile
 
@@ -301,6 +315,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `DiagnosticReport.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `target-narrowed` | `DiagnosticReport.encounter` | Target http://hl7.org/fhir/StructureDefinition/Encounter narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter |
 | **breaking** | `must-support-added` | `DiagnosticReport.encounter` | Became mustSupport |
 | **breaking** | `must-support-added` | `DiagnosticReport.meta` | Became mustSupport |
@@ -319,6 +334,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `DiagnosticReport.category` | Slice discriminators pattern:$this → value:$this |
 | info | `must-support-removed` | `DiagnosticReport.media` | No longer mustSupport |
 | info | `must-support-removed` | `DiagnosticReport.media.link` | No longer mustSupport |
 | warning | `target-narrowed` | `DiagnosticReport.resultsInterpreter` | Target http://hl7.org/fhir/StructureDefinition/CareTeam narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam |
@@ -336,6 +352,7 @@
 | Severity | Rule | Element | Change |
 |---|---|---|---|
 | warning | `target-narrowed` | `DocumentReference.author` | Target http://hl7.org/fhir/StructureDefinition/Device narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-device |
+| warning | `slicing-discriminator-changed` | `DocumentReference.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `value-set-changed` | `DocumentReference.content.format` | Value set http://hl7.org/fhir/ValueSet/formatcodes → http://terminology.hl7.org/ValueSet/v3-HL7FormatCodes\|2.1.0 |
 | info | `target-added` | `DocumentReference.subject` | Target http://hl7.org/fhir/StructureDefinition/Group is allowed |
 | info | `target-added` | `DocumentReference.subject` | Target http://hl7.org/fhir/StructureDefinition/Practitioner is allowed |
@@ -353,6 +370,15 @@
 | **breaking** | `must-support-added` | `Encounter.meta.lastUpdated` | Became mustSupport |
 | info | `target-added` | `Encounter.subject` | Target http://hl7.org/fhir/StructureDefinition/Group is allowed |
 | warning | `value-set-changed` | `Encounter.type` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-encounter-type → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1267.23 |
+
+### USCoreEthnicityExtension
+
+`http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity` (6.1.0 → 9.0.0) — Extension, Changed
+
+| Severity | Rule | Element | Change |
+|---|---|---|---|
+| warning | `value-set-changed` | `Extension.extension:detailed.valueCoding` | Value set http://hl7.org/fhir/us/core/ValueSet/detailed-ethnicity → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.4.642.40.2.48.1 |
+| warning | `value-set-changed` | `Extension.extension:ombCategory.valueCoding` | Value set http://hl7.org/fhir/us/core/ValueSet/omb-ethnicity-category → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.4.642.40.2.48.3 |
 
 ### USCoreFamilyMemberHistoryProfile
 
@@ -448,6 +474,14 @@
 |---|---|---|---|
 | info | `profile-added` | `Extension` | The profile is new |
 
+### USCoreJurisdictionExtension
+
+`http://hl7.org/fhir/us/core/StructureDefinition/us-core-jurisdiction` (6.1.0 → 9.0.0) — Extension, Changed
+
+| Severity | Rule | Element | Change |
+|---|---|---|---|
+| warning | `value-set-changed` | `Extension.valueCodeableConcept` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-usps-state → http://terminology.hl7.org/ValueSet/USPS-State |
+
 ### USCoreLocationProfile
 
 `http://hl7.org/fhir/us/core/StructureDefinition/us-core-location` (6.1.0 → 9.0.0) — Location, Changed
@@ -493,6 +527,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `MedicationRequest.category` | Slice discriminators pattern:$this → value:$this |
 | **breaking** | `must-support-added` | `MedicationRequest.dosageInstruction.route` | Became mustSupport |
 | **breaking** | `binding-stronger` | `MedicationRequest.dosageInstruction.route` | example → extensible |
 | warning | `value-set-changed` | `MedicationRequest.dosageInstruction.route` | Value set http://hl7.org/fhir/ValueSet/route-codes → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1267.22 |
@@ -514,6 +549,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `invariant-changed` | `Observation.effective` | Invariant us-core-1 changed |
 | warning | `target-narrowed` | `Observation.encounter` | Target http://hl7.org/fhir/StructureDefinition/Encounter narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter |
 | **breaking** | `must-support-added` | `Observation.encounter` | Became mustSupport |
@@ -534,6 +570,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `invariant-changed` | `Observation.effective` | Invariant us-core-1 changed |
 | warning | `target-narrowed` | `Observation.encounter` | Target http://hl7.org/fhir/StructureDefinition/Encounter narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter |
 | **breaking** | `must-support-added` | `Observation.encounter` | Became mustSupport |
@@ -560,6 +597,8 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
+| warning | `slicing-discriminator-changed` | `Observation.component` | Slice discriminators pattern:code → value:code |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/CareTeam narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/Organization narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/Patient narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient |
@@ -572,6 +611,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/CareTeam narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/Organization narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/Patient narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient |
@@ -585,6 +625,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/CareTeam narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/Organization narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/Patient narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient |
@@ -597,6 +638,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
 | info | `must-support-removed` | `Observation.category:screening-assessment` | No longer mustSupport |
 | warning | `value-set-changed` | `Observation.category:screening-assessment` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-screening-assessment-observation-category → http://hl7.org/fhir/us/core/ValueSet/us-core-screening-assessment-observation-maximum-category |
 | warning | `invariant-changed` | `Observation.effective` | Invariant us-core-1 changed |
@@ -620,6 +662,7 @@
 | Severity | Rule | Element | Change |
 |---|---|---|---|
 | warning | `value-set-changed` | `Organization.address.state` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-usps-state → http://terminology.hl7.org/ValueSet/USPS-State |
+| warning | `slicing-discriminator-changed` | `Organization.identifier` | Slice discriminators pattern:$this → value:$this |
 
 ### USCorePatientProfile
 
@@ -632,6 +675,7 @@
 | warning | `slice-removed` | `Patient.extension:birthsex` | Slice birthsex was removed |
 | warning | `slice-removed` | `Patient.extension:genderIdentity` | Slice genderIdentity was removed |
 | info | `slice-added` | `Patient.extension:interpreterRequired` | Optional slice interpreterRequired was added |
+| **breaking** | `extension-profile-changed` | `Patient.extension:sex` | Extension profile http://hl7.org/fhir/us/core/StructureDefinition/us-core-sex → http://hl7.org/fhir/us/core/StructureDefinition/us-core-individual-sex |
 | info | `min-decreased` | `Patient.gender` | min 1 → 0 |
 | info | `must-support-removed` | `Patient.gender` | No longer mustSupport |
 
@@ -642,6 +686,7 @@
 | Severity | Rule | Element | Change |
 |---|---|---|---|
 | warning | `value-set-changed` | `Practitioner.address.state` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-usps-state → http://terminology.hl7.org/ValueSet/USPS-State |
+| warning | `slicing-discriminator-changed` | `Practitioner.identifier` | Slice discriminators pattern:$this → value:$this |
 | info | `slice-added` | `Practitioner.identifier:NCSBNID` | Optional slice NCSBNID was added |
 
 ### USCorePractitionerRoleProfile
@@ -679,6 +724,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Provenance.agent` | Slice discriminators pattern:type → value:type |
 | warning | `value-set-changed` | `Provenance.agent.type` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-provenance-participant-type → http://terminology.hl7.org/ValueSet/provenance-agent-type |
 | warning | `target-narrowed` | `Provenance.agent.who` | Target http://hl7.org/fhir/StructureDefinition/Device narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-device |
 | warning | `value-set-changed` | `Provenance.agent:ProvenanceAuthor.type` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-provenance-participant-type → http://terminology.hl7.org/ValueSet/provenance-agent-type |
@@ -694,6 +740,8 @@
 | Severity | Rule | Element | Change |
 |---|---|---|---|
 | warning | `value-set-changed` | `Observation.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
+| warning | `slicing-discriminator-changed` | `Observation.code.coding` | Slice discriminators pattern:$this → value:$this |
+| warning | `slicing-discriminator-changed` | `Observation.component` | Slice discriminators pattern:code → value:code |
 | warning | `value-set-changed` | `Observation.component.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
 | warning | `value-set-changed` | `Observation.component:Concentration.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
 | warning | `value-set-changed` | `Observation.component:FlowRate.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.80.62 |
@@ -712,11 +760,19 @@
 |---|---|---|---|
 | **breaking** | `invariant-added` | `QuestionnaireResponse` | Invariant sdcqr-3: Can either have source or source extension, but not both |
 | warning | `target-narrowed` | `QuestionnaireResponse.author` | Target http://hl7.org/fhir/StructureDefinition/Device narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-device |
+| warning | `slicing-discriminator-changed` | `QuestionnaireResponse.extension` | Slice discriminators  → value:url |
 | info | `slice-added` | `QuestionnaireResponse.extension:adheresTo` | Optional slice adheresTo was added |
+| warning | `extension-version-changed` | `QuestionnaireResponse.extension:completionMode` | Extension profile http://hl7.org/fhir/StructureDefinition/questionnaireresponse-completionMode → http://hl7.org/fhir/StructureDefinition/questionnaireresponse-completionMode\|5.3.0-ballot-tc1 |
+| warning | `extension-version-changed` | `QuestionnaireResponse.extension:signature` | Extension profile http://hl7.org/fhir/StructureDefinition/questionnaireresponse-signature → http://hl7.org/fhir/StructureDefinition/questionnaireresponse-signature\|5.3.0-ballot-tc1 |
 | info | `slice-added` | `QuestionnaireResponse.extension:triggeredBy` | Optional slice triggeredBy was added |
 | **breaking** | `invariant-added` | `QuestionnaireResponse.item` | Invariant qrs-2: Repeated answers are combined in the answers array of a single item |
+| warning | `slicing-discriminator-changed` | `QuestionnaireResponse.item.answer.extension` | Slice discriminators  → value:url |
 | info | `slice-added` | `QuestionnaireResponse.item.answer.extension:itemWeight` | Optional slice itemWeight was added |
 | warning | `slice-removed` | `QuestionnaireResponse.item.answer.extension:ordinalValue` | Slice ordinalValue was removed |
+| warning | `slicing-discriminator-changed` | `QuestionnaireResponse.item.extension` | Slice discriminators  → value:url |
+| warning | `extension-version-changed` | `QuestionnaireResponse.item.extension:ItemSignature` | Extension profile http://hl7.org/fhir/StructureDefinition/questionnaireresponse-signature → http://hl7.org/fhir/StructureDefinition/questionnaireresponse-signature\|5.3.0-ballot-tc1 |
+| warning | `slicing-discriminator-changed` | `QuestionnaireResponse.questionnaire.extension` | Slice discriminators  → value:url |
+| warning | `extension-version-changed` | `QuestionnaireResponse.questionnaire.extension:questionnaireDisplay` | Extension profile http://hl7.org/fhir/StructureDefinition/display → http://hl7.org/fhir/StructureDefinition/display\|5.3.0-ballot-tc1 |
 | info | `slice-added` | `QuestionnaireResponse.source.extension:r5Source` | Optional slice r5Source was added |
 | info | `target-added` | `QuestionnaireResponse.subject` | Target http://hl7.org/fhir/StructureDefinition/Resource is allowed |
 
@@ -727,7 +783,9 @@
 | Severity | Rule | Element | Change |
 |---|---|---|---|
 | **breaking** | `invariant-added` | `Extension` | Invariant us-core-23: If "ASKU" or "UNK" are present, then no other OMB race categories can be present. |
+| warning | `value-set-changed` | `Extension.extension:detailed.valueCoding` | Value set http://hl7.org/fhir/us/core/ValueSet/detailed-race → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1267.25 |
 | info | `max-increased` | `Extension.extension:ombCategory` | max 5 → 6 |
+| warning | `value-set-changed` | `Extension.extension:ombCategory.valueCoding` | Value set http://hl7.org/fhir/us/core/ValueSet/omb-race-category → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.4.642.2.575 |
 
 ### USCoreRespiratoryRateProfile
 
@@ -750,6 +808,7 @@
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `ServiceRequest.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `target-narrowed` | `ServiceRequest.encounter` | Target http://hl7.org/fhir/StructureDefinition/Encounter narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter |
 | **breaking** | `must-support-added` | `ServiceRequest.encounter` | Became mustSupport |
 | warning | `target-narrowed` | `ServiceRequest.requester` | Target http://hl7.org/fhir/StructureDefinition/Device narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-device |
@@ -757,12 +816,21 @@
 | info | `target-added` | `ServiceRequest.subject` | Target http://hl7.org/fhir/us/core/StructureDefinition/us-core-device is allowed |
 | info | `target-added` | `ServiceRequest.subject` | Target http://hl7.org/fhir/us/core/StructureDefinition/us-core-location is allowed |
 
+### USCoreSexExtension
+
+`http://hl7.org/fhir/us/core/StructureDefinition/us-core-sex` (6.1.0 → 9.0.0) — Extension, Changed
+
+| Severity | Rule | Element | Change |
+|---|---|---|---|
+| info | `binding-weaker` | `Extension.valueCode` | required → extensible |
+
 ### USCoreSimpleObservationProfile
 
 `http://hl7.org/fhir/us/core/StructureDefinition/us-core-simple-observation` (6.1.0 → 9.0.0) — Observation, Changed
 
 | Severity | Rule | Element | Change |
 |---|---|---|---|
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
 | info | `must-support-removed` | `Observation.category:us-core` | No longer mustSupport |
 | info | `target-added` | `Observation.subject` | Target http://hl7.org/fhir/StructureDefinition/Group is allowed |
 | info | `target-added` | `Observation.subject` | Target http://hl7.org/fhir/us/core/StructureDefinition/us-core-device is allowed |
@@ -776,6 +844,7 @@
 |---|---|---|---|
 | **breaking** | `invariant-added` | `Observation` | Invariant us-core-24: Observation.code 72166-2\|Tobacco smoking status or 11367-0\|History of Tobacco use SHALL use valueCodeableConcept |
 | warning | `invariant-warning-added` | `Observation` | Invariant us-core-25: For Observation.code 401201003\|Cigarette pack-years or 782516008\|Number of calculated smoking pack years SHOULD use valueQuantity |
+| warning | `slicing-discriminator-changed` | `Observation.category` | Slice discriminators pattern:$this → value:$this |
 | warning | `value-set-changed` | `Observation.code` | Value set http://hl7.org/fhir/us/core/ValueSet/us-core-smoking-status-observation-codes → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1267.6 |
 | info | `type-added` | `Observation.effective` | Type effectivePeriod is allowed |
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/CareTeam narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam |
@@ -788,6 +857,10 @@
 | info | `slice-added` | `Observation.value:valueCodeableConcept` | Optional slice valueCodeableConcept was added |
 | info | `slice-added` | `Observation.value:valueQuantity` | Optional slice valueQuantity was added |
 | **breaking** | `must-support-added` | `Observation.value:valueQuantity` | New slice valueQuantity is mustSupport |
+| **breaking** | `binding-stronger` | `Observation.valueCodeableConcept` | preferred → extensible |
+| warning | `value-set-changed` | `Observation.valueCodeableConcept` | Value set http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.11.20.9.38 → http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1267.3 |
+| **breaking** | `binding-stronger` | `Observation.valueQuantity` | preferred → required |
+| warning | `value-set-changed` | `Observation.valueQuantity` | Value set http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.11.20.9.38 → http://terminology.hl7.org/ValueSet/v3-UnitsOfMeasureCaseSensitive |
 
 ### USCoreSpecimenProfile
 
@@ -812,6 +885,14 @@
 |---|---|---|---|
 | info | `profile-added` | `Observation` | The profile is new |
 
+### USCoreTribalAffiliationExtension
+
+`http://hl7.org/fhir/us/core/StructureDefinition/us-core-tribal-affiliation` (6.1.0 → 9.0.0) — Extension, Changed
+
+| Severity | Rule | Element | Change |
+|---|---|---|---|
+| info | `binding-weaker` | `Extension.extension:tribalAffiliation.valueCodeableConcept` | extensible → preferred |
+
 ### USCoreVitalSignsProfile
 
 `http://hl7.org/fhir/us/core/StructureDefinition/us-core-vital-signs` (6.1.0 → 9.0.0) — Observation, Changed
@@ -827,3 +908,7 @@
 | warning | `target-narrowed` | `Observation.performer` | Target http://hl7.org/fhir/StructureDefinition/RelatedPerson narrowed to http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson |
 | **breaking** | `must-support-added` | `Observation.performer` | Became mustSupport |
 
+## Notes
+
+- hl7.fhir.us.core@9.0.0: hl7.fhir.uv.extensions.r4@5.2.0: dependency version does not match the manifest pin 5.3.0
+- hl7.fhir.us.core@9.0.0: hl7.fhir.uv.extensions.r4@5.3.0-ballot-tc1: dependency version does not match the manifest pin 5.3.0

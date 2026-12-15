@@ -16,7 +16,10 @@ The arguments are either `name@version`, fetched from the FHIR package registry 
 package store along with the package's dependencies, or a folder holding an unpacked package (a
 `package/` subfolder or the files directly).
 
-An archived comparison is [US Core 6.1.0 → 9.0.0](reports/us-core-6.1.0-to-9.0.0.md). This earlier report predates the 0.2 rules. Regenerate your baseline before applying a CI gate.
+The [US Core 6.1.0 → 9.0.0 report](reports/us-core-6.1.0-to-9.0.0.md) compares
+70 profiles and extensions. It identifies 67 potentially breaking changes across
+the guide. See the [pinned inputs, limitations and dataset example](reports/README.md)
+before applying this gate to an upgrade.
 
 ## How it works
 

@@ -1,0 +1,267 @@
+version = 1
+generated_by = "octofhir-canonical-manager 0.2.19"
+
+[meta]
+fhir_versions = [
+    "4.0.1",
+    "5.0.0",
+]
+allow_floating_versions = false
+
+[[package]]
+name = "hl7.fhir.r4.core"
+version = "4.0.1"
+resolved = "https://packages.simplifier.net/hl7.fhir.r4.core/4.0.1"
+integrity = "sha512-mbj/pjYrpclK5G+EbRV9BUzk05iIOpnIYyRfGW7N7dHQkj2gD9lF6713W+RoMtpjkdZewjiD893ZMqMbyHniEA=="
+fhir_version = "4.0.1"
+dependencies = []
+
+[[package]]
+name = "hl7.fhir.r4.examples"
+version = "4.0.1"
+resolved = "https://packages.simplifier.net/hl7.fhir.r4.examples/4.0.1"
+integrity = "sha512-wypDX8o04AjiJV9nl/+41y5zvextwwNs/ke8QpEHO2EOppmVSAZdMETJn4m5pl6l12VlXgV/HM5gT3Wbipsvsg=="
+fhir_version = "4.0.1"
+dependencies = []
+
+[[package]]
+name = "hl7.fhir.r5.core"
+version = "5.0.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.r5.core/5.0.0"
+integrity = "sha512-LZYFA7ZtmhdiPjY0OEKfHsyka9yND5TfpN17WGjS8yhRfJabkb0N+TiYF2KfPDE7FRhqSdda7y9Gs/Tmj32/ug=="
+fhir_version = "5.0.0"
+dependencies = []
+
+[[package]]
+name = "hl7.fhir.us.core"
+version = "6.1.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.us.core/6.1.0"
+integrity = "sha512-9EmASvBY4u5QykW1UcSXSZaEoNbgVEpGR9NoSOFlTB/zNoYF0Kx73L+sNs9lnAeaK7BU+YVcOMcAUkD7QUP+Lg=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.bulkdata@2.0.0",
+    "hl7.fhir.uv.extensions.r4@1.0.0",
+    "hl7.fhir.uv.sdc@3.0.0",
+    "hl7.fhir.uv.smart-app-launch@2.1.0",
+    "hl7.terminology.r4@5.0.0",
+    "ihe.formatcode.fhir@1.1.0",
+    "us.cdc.phinvads@0.12.0",
+    "us.nlm.vsac@0.11.0",
+]
+
+[[package]]
+name = "hl7.fhir.us.core"
+version = "9.0.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.us.core/9.0.0"
+integrity = "sha512-7jq0nUTTkPOdMNHXU/vzoCYdn4SkYqgZWZx4js4Usa15gNUREnDg8BvSWRCC8C4D4orVl94WAeXaTen1u+gaLg=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.extensions.r4@5.3.0",
+    "hl7.fhir.uv.sdc@4.0.0",
+    "hl7.fhir.uv.smart-app-launch@2.2.0",
+    "hl7.fhir.uv.xver-r5.r4@0.1.0",
+    "hl7.terminology.r4@7.1.0",
+    "us.cdc.phinvads@0.12.0",
+]
+
+[[package]]
+name = "hl7.fhir.uv.bulkdata"
+version = "2.0.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.bulkdata/2.0.0"
+integrity = "sha512-8EEYDpd3LD0OTqNi8P1vKJTn1B9hnehvuXF6b37WNuFWSJxJQH2OrbKGaJ1NHb+nkN4FkgMnb5G5zSHub/MKgw=="
+fhir_version = "4.0.1"
+dependencies = ["hl7.fhir.r4.core@4.0.1"]
+
+[[package]]
+name = "hl7.fhir.uv.extensions"
+version = "5.1.0-snapshot1"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.extensions/5.1.0-snapshot1"
+integrity = "sha512-mA5p9/so4B5KemGopAA2g7zgDrT8BDNnao61N+0Idxo+o7flxjcDgNBiWHwWR+RRakCOnLz8N7Z5DhcKYtMuzg=="
+fhir_version = "5.0.0"
+dependencies = ["hl7.terminology.r5@5.3.0"]
+
+[[package]]
+name = "hl7.fhir.uv.extensions.r4"
+version = "1.0.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.extensions.r4/1.0.0"
+integrity = "sha512-LgtI5I5ggCMlCn0tzyUT14tMSmM0qIxTFDdEPwzNyTiBOvz/NkvUKYMJlqDfyYjgxz/17bNtmLkumGw5Mb4tSg=="
+fhir_version = "4.0.1"
+dependencies = ["hl7.fhir.r4.core@4.0.1"]
+
+[[package]]
+name = "hl7.fhir.uv.extensions.r4"
+version = "5.2.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.extensions.r4/5.2.0"
+integrity = "sha512-vt7TPzon9QRH1Bbhh97P65J3V5w+iVd/pl+w1HFPDXVeWi0d7shCPaZnRnkVuAPPLwzP5sIGONr4LNi+m21AYA=="
+fhir_version = "4.0.1"
+dependencies = ["hl7.fhir.r4.core@4.0.1"]
+
+[[package]]
+name = "hl7.fhir.uv.extensions.r4"
+version = "5.3.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.extensions.r4/5.3.0"
+integrity = "sha512-SdYq6RdcgsbWy8rTUyDxhL/70jVcWx4/AeZ5+D8fzfSHXXHE2NuhXXBf+BGQi3iLtVVil7eEUVc3nAupJgZXsw=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.terminology.r4@7.1.0",
+]
+
+[[package]]
+name = "hl7.fhir.uv.extensions.r4"
+version = "5.3.0-ballot-tc1"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.extensions.r4/5.3.0-ballot-tc1"
+integrity = "sha512-/bbR0UDUfsoKBgSRchXqGyXUKoWDqaMmSYSunpm3yDou+/x7ZRCy6X98grirKmow218/P5Bm2czgMA/JGva59g=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.terminology.r4@6.5.0",
+]
+
+[[package]]
+name = "hl7.fhir.uv.sdc"
+version = "3.0.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.sdc/3.0.0"
+integrity = "sha512-SjTSYcRzDCZvSlLNMDX1CDvSXB4cwRPevrRVTSGGfGiqTHNR3nwf1iaI+HQgZZZlVZoWjDHf6KJ4aALLzq4vDg=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.r4.examples@4.0.1",
+]
+
+[[package]]
+name = "hl7.fhir.uv.sdc"
+version = "4.0.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.sdc/4.0.0"
+integrity = "sha512-GTplUDE+QiW0R0mwm5LJ1OjSYEVkQO4yoF6d2Lf/QzqiWOGAupjYr6QWUomyxHe1pydlfgBTdQZ/lsDlBF4bIg=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.r4.examples@4.0.1",
+    "hl7.fhir.uv.extensions.r4@5.3.0-ballot-tc1",
+    "hl7.fhir.uv.tools.r4@1.1.2",
+    "hl7.fhir.uv.xver-r5.r4@0.1.0",
+    "hl7.terminology.r4@7.1.0",
+]
+
+[[package]]
+name = "hl7.fhir.uv.smart-app-launch"
+version = "2.1.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.smart-app-launch/2.1.0"
+integrity = "sha512-o+BicqHpCp0RXszhLhVpTclTjiFX9hB9qSoo5sh2BLPK3csJVp9DDgSrm7XzmOI1gF7bhi88KX13YMOyjsOC9w=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.terminology.r4@5.0.0",
+]
+
+[[package]]
+name = "hl7.fhir.uv.smart-app-launch"
+version = "2.2.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.smart-app-launch/2.2.0"
+integrity = "sha512-Z8MVGuzochZxTlzWaph8F8CMpkKGlkitd5br34KxHrOvqvDUG4SMiQDnTWTml3xRkNW+bVFYmMT4jmg/jTrFwA=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.extensions@5.1.0-snapshot1",
+    "hl7.terminology@5.5.0",
+]
+
+[[package]]
+name = "hl7.fhir.uv.tools.r4"
+version = "1.1.2"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.tools.r4/1.1.2"
+integrity = "sha512-Xksme4q2p6Bgn8KObU5OP0Txxw37zNCIl6w2qEEQ9ptY/NZN8sCZA/6frT9eX8Vo6w52uVR9qn64wts+7at9Wg=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.extensions.r4@5.2.0",
+    "hl7.terminology.r4@7.1.0",
+]
+
+[[package]]
+name = "hl7.fhir.uv.xver-r5.r4"
+version = "0.1.0"
+resolved = "https://packages.simplifier.net/hl7.fhir.uv.xver-r5.r4/0.1.0"
+integrity = "sha512-jOlTljxZmrQo7VNSg+k06+p9oKV7Z/VitwH9C//xnjvkqOF9IdHyA3pATyMOx+ZaHGlqVdGm3XsktCEQXFIFQQ=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.extensions.r4@5.2.0",
+    "hl7.terminology.r4@7.1.0",
+]
+
+[[package]]
+name = "hl7.terminology"
+version = "5.5.0"
+resolved = "https://packages.simplifier.net/hl7.terminology/5.5.0"
+integrity = "sha512-tvaSw/spoQSQ7TtFtQ8KOhk/FaDRCGy682wFJK7WYMjq68R57HlPupuYZvaVDjRvo5isPVxLBgQgF95peuxkPw=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.extensions.r4@1.0.0",
+]
+
+[[package]]
+name = "hl7.terminology.r4"
+version = "5.0.0"
+resolved = "https://packages.simplifier.net/hl7.terminology.r4/5.0.0"
+integrity = "sha512-D2CiK/AYObe6REKoYTPnAVToyEUjhVDfMN2ZXMrvbZojnZtHwkkx1EmIMS903QxJQ2vzecl4X1MSYzwyuugegQ=="
+fhir_version = "4.0.1"
+dependencies = ["hl7.fhir.r4.core@4.0.1"]
+
+[[package]]
+name = "hl7.terminology.r4"
+version = "6.5.0"
+resolved = "https://packages.simplifier.net/hl7.terminology.r4/6.5.0"
+integrity = "sha512-1BfCv8wwXEGAO/OBpw/+HSRvzgJ+h3r5C+cnoQHuINt6xFvqQtF89ndUlMSqX9oL58S52uzLWG66KJMhSe1/sQ=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.extensions.r4@5.2.0",
+]
+
+[[package]]
+name = "hl7.terminology.r4"
+version = "7.1.0"
+resolved = "https://packages.simplifier.net/hl7.terminology.r4/7.1.0"
+integrity = "sha512-EIj9YzxzPRA83jv+Oh2q2NhiH5PoPjgdvHzYfemCeoK5NkvtwuHv1oR/i1kWsN9SospwHGXoNDGoDHsvesZrrA=="
+fhir_version = "4.0.1"
+dependencies = [
+    "hl7.fhir.r4.core@4.0.1",
+    "hl7.fhir.uv.extensions.r4@5.2.0",
+]
+
+[[package]]
+name = "hl7.terminology.r5"
+version = "5.3.0"
+resolved = "https://packages.simplifier.net/hl7.terminology.r5/5.3.0"
+integrity = "sha512-A7laXu7M62BzR2i+BlSBUN1mIPHBjKh5QNZ/ApcfRzqX3fo7AACtoJBLNMQtN2BJ2MOtIV8riugPlZgDOU2jpQ=="
+fhir_version = "5.0.0"
+dependencies = ["hl7.fhir.r5.core@5.0.0"]
+
+[[package]]
+name = "ihe.formatcode.fhir"
+version = "1.1.0"
+resolved = "https://packages.simplifier.net/ihe.formatcode.fhir/1.1.0"
+integrity = "sha512-tBE4vFOf8RpVKsa+7UrhYCqNSQ87bRCCdZTw+f1e+WTRlKX72rDuwE6R+i38fwTXbTRxzmqMVeRAJj0WeI2nNw=="
+fhir_version = "4.0.1"
+dependencies = ["hl7.fhir.r4.core@4.0.1"]
+
+[[package]]
+name = "us.cdc.phinvads"
+version = "0.12.0"
+resolved = "https://packages.simplifier.net/us.cdc.phinvads/0.12.0"
+integrity = "sha512-DbuwzXPBDDoa9CEfOsWXH9TIddxeP4x1xTXhJhw74qEYuZUeT5eS6p83yTReqvcxqH4tbnzb4A8cNBHtt/ITKw=="
+fhir_version = "4.0.1"
+dependencies = ["hl7.fhir.r4.core@4.0.1"]
+
+[[package]]
+name = "us.nlm.vsac"
+version = "0.11.0"
+resolved = "https://packages.simplifier.net/us.nlm.vsac/0.11.0"
+integrity = "sha512-yN15b4WeObkJqFo7KFl9a06/trLG75WOSrY40gxJCABWbcuxv354xIpKk2clRqvSlkLzgquncGjHfyINuAnj4Q=="
+fhir_version = "4.0.1"
+dependencies = ["hl7.fhir.r4.core@4.0.1"]
